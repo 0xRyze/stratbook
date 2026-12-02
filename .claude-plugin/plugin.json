@@ -1,0 +1,9 @@
+{
+  "name": "stratbook",
+  "version": "0.1.0",
+  "description": "Open trading strategy library with a live dashboard: watch strategy signals in real time, backtest them, and optionally trade futures through CCXT or your own broker adapter, with hard risk limits and an optional Claude review of each entry.",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/0xRyze/stratbook",
+  "repository": "https://github.com/0xRyze/stratbook",
+  "keywords": ["trading", "algo-trading", "backtesting", "strategies", "ccxt", "dashboard"]
+}

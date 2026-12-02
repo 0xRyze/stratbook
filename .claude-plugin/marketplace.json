@@ -1,0 +1,11 @@
+{
+  "name": "stratbook",
+  "owner": { "name": "0xRyze" },
+  "plugins": [
+    {
+      "name": "stratbook",
+      "source": "./",
+      "description": "Trading strategy library with a live signal dashboard, backtests, and optional CCXT futures trading with hard risk limits."
+    }
+  ]
+}

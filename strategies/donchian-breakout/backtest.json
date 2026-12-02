@@ -1,0 +1,41 @@
+{
+  "strategy": "donchian-breakout",
+  "version": "0.1.0",
+  "params": {
+    "entry_period": 55,
+    "exit_period": 20,
+    "atr_period": 20,
+    "atr_stop": 2.0
+  },
+  "timeframe": "4h",
+  "bars": 3000,
+  "from_ts": 1752998400000,
+  "to_ts": 1796184000000,
+  "costs": {
+    "fee_bps": 0.0,
+    "slippage_bps": 0.0
+  },
+  "skipped_entries": 0,
+  "all": {
+    "trades": 40,
+    "win_rate": 0.325,
+    "net_pnl": 1515.24,
+    "return_pct": 15.15,
+    "profit_factor": 1.61,
+    "avg_r": 0.384,
+    "final_equity": 11515.24,
+    "max_drawdown_pct": 9.25,
+    "sharpe": 0.908
+  },
+  "out_of_sample": {
+    "from_ts": 1783238400000,
+    "trades": 8,
+    "win_rate": 0.375,
+    "net_pnl": 1161.09,
+    "return_pct": 11.61,
+    "profit_factor": 3.26,
+    "avg_r": 1.397
+  },
+  "symbol": "BTCUSDT",
+  "data_source": "binance"
+}

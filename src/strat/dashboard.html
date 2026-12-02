@@ -1,0 +1,1834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stratbook</title>
+<style>
+:root{
+  --bg:#ffffff;--bg-sub:#fafafb;--bg-hover:#f4f4f6;--bg-sel:#eff0f3;
+  --line:#ebebee;--line-2:#d9dade;
+  --text:#17181b;--text-2:#5c6068;--text-3:#8b8f97;
+  --accent:#2a56c6;--accent-ink:#ffffff;
+  --up:#0a7a4a;--down:#c2362b;--warn:#8f5f00;
+  --up-bg:rgba(10,122,74,.10);--down-bg:rgba(194,54,43,.10);--accent-bg:rgba(42,86,198,.08);
+  --band:rgba(23,24,27,.035);
+  --shadow:0 4px 16px rgba(0,0,0,.10);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#101113;--bg-sub:#0c0d0f;--bg-hover:#17181b;--bg-sel:#1d1e22;
+  --line:#202125;--line-2:#303238;
+  --text:#e8e9eb;--text-2:#9b9ea5;--text-3:#6b6f77;
+  --accent:#7198f2;--accent-ink:#0b0d12;
+  --up:#35c088;--down:#ef6b5f;--warn:#d9a43a;
+  --up-bg:rgba(53,192,136,.13);--down-bg:rgba(239,107,95,.13);--accent-bg:rgba(113,152,242,.12);
+  --band:rgba(255,255,255,.035);
+  --shadow:0 4px 16px rgba(0,0,0,.5);
+}}
+:root[data-theme=dark]{
+  --bg:#101113;--bg-sub:#0c0d0f;--bg-hover:#17181b;--bg-sel:#1d1e22;
+  --line:#202125;--line-2:#303238;
+  --text:#e8e9eb;--text-2:#9b9ea5;--text-3:#6b6f77;
+  --accent:#7198f2;--accent-ink:#0b0d12;
+  --up:#35c088;--down:#ef6b5f;--warn:#d9a43a;
+  --up-bg:rgba(53,192,136,.13);--down-bg:rgba(239,107,95,.13);--accent-bg:rgba(113,152,242,.12);
+  --band:rgba(255,255,255,.035);
+  --shadow:0 4px 16px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  display:grid;grid-template-rows:48px auto minmax(0,1fr) auto}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+/* ── top bar ───────────────────────────── */
+.top{display:flex;align-items:stretch;gap:24px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg);min-width:0}
+.brand{display:flex;align-items:center;font-size:14px;font-weight:650;letter-spacing:-.01em}
+.nav{display:flex;gap:4px}
+.nav button{position:relative;padding:0 10px;color:var(--text-2);font-weight:500;white-space:nowrap}
+.nav button:hover{color:var(--text)}
+.nav button[aria-current=true]{color:var(--text)}
+.nav button[aria-current=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--text)}
+.nav .n{color:var(--text-3);font-weight:400;margin-left:4px}
+.conn{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:12px;white-space:nowrap;min-width:0}
+.conn .dot{width:7px;height:7px;border-radius:50%;background:var(--text-3);flex:none}
+.conn[data-s=live] .dot{background:var(--text);animation:pulse 2.4s ease-in-out infinite}
+.conn[data-s=wait] .dot{background:none;box-shadow:inset 0 0 0 1.5px var(--warn)}
+.conn[data-s=wait] #conn-text{color:var(--warn)}
+.conn .upd{color:var(--text-3)}
+.conn .sep{width:1px;height:12px;background:var(--line-2)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── alerts control ────────────────────── */
+.alerts{position:relative;display:flex;align-items:center;margin-left:-12px}
+.albtn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:6px;color:var(--text-2);font-size:12px;font-weight:500;white-space:nowrap}
+.albtn:hover,.albtn[aria-expanded=true]{background:var(--bg-hover);color:var(--text)}
+.albtn .s{color:var(--text-3);font-weight:400}
+.albtn .s.blk{color:var(--warn)}
+.almenu{position:absolute;top:42px;right:0;z-index:10;width:304px;max-width:calc(100vw - 24px);background:var(--bg);border:1px solid var(--line-2);
+  border-radius:8px;box-shadow:var(--shadow);padding:4px 0;white-space:normal}
+.alrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px}
+.alrow+.alrow{border-top:1px solid var(--line)}
+.alrow .t{font-weight:500}
+.alrow .c{display:inline-flex;align-items:center;gap:8px}
+.alrow .d{grid-column:1/3;color:var(--text-2);font-size:12px}
+.alrow .stt{font-size:12px;color:var(--text-3)}
+.alrow .stt.on{color:var(--text)}
+.alrow .stt.blk{color:var(--warn);font-weight:500}
+.sw{position:relative;width:30px;height:18px;border-radius:9px;background:var(--line-2);flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--text)}
+.sw[aria-checked=true]::after{transform:translateX(12px)}
+.sw:focus-visible{outline-offset:2px;border-radius:9px}
+.alfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 12px 8px}
+.alfoot .msg{color:var(--text-2);font-size:12px;flex:1 1 100%}
+
+
+/* ── shells ────────────────────────────── */
+.shell{display:grid;min-height:0;min-width:0}
+#v-active{grid-template-columns:304px minmax(0,1fr) 328px;grid-template-areas:"watch detail side"}
+#v-active.is-empty{grid-template-columns:minmax(0,1fr);grid-template-areas:"detail"}
+#v-active.is-empty.has-log{grid-template-columns:minmax(0,1fr) 328px;grid-template-areas:"detail side"}
+#v-library{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"watch detail"}
+.col{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain}
+.col-watch{grid-area:watch;border-right:1px solid var(--line);background:var(--bg-sub)}
+.col-detail{grid-area:detail;container-type:inline-size}
+.col-side{grid-area:side;border-left:1px solid var(--line);background:var(--bg-sub)}
+.colhead{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:12px 16px 8px;background:var(--bg-sub);font-size:12px;font-weight:600;color:var(--text)}
+.colhead .aux{font-weight:400;color:var(--text-3);font-size:11.5px}
+.foot{border-top:1px solid var(--line);padding:6px 16px;color:var(--text-3);font-size:11.5px;background:var(--bg)}
+
+/* ── shared bits ───────────────────────── */
+.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--text-2)}.faint{color:var(--text-3)}
+.num{text-align:right}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tip{cursor:help;text-decoration:underline dotted var(--line-2);text-underline-offset:3px}
+.flash-up{color:var(--up)!important}.flash-down{color:var(--down)!important}
+[data-f=price]{transition:color .4s ease-out}
+.flash-up,.flash-down{transition:none!important}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.st.idle{color:var(--text-3);font-weight:400}
+.st.hold{color:var(--text)}.st.hold.long i{background:var(--up)}.st.hold.short i{background:var(--down)}
+.st.long{color:var(--up)}.st.short{color:var(--down)}.st.exit{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border:1px solid var(--line-2);border-radius:6px;
+  background:var(--bg);font-size:12.5px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg-hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn:disabled{opacity:.55;cursor:default}
+.link{color:var(--accent);font-weight:500}.link:hover{text-decoration:underline}
+
+/* ── watchlist / library rows ──────────── */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:hover{background:var(--bg-hover)}
+.row[aria-selected=true]{background:var(--bg-sel);box-shadow:inset 2px 0 0 var(--accent)}
+.row .sym{font-weight:600;font-size:13px}
+.row .px{font-weight:500;text-align:right}
+.row .sub{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:6px;min-width:0}
+.row .sub .tag{flex:none;letter-spacing:.03em}
+.row .sym{white-space:nowrap}
+.row .r{text-align:right;font-size:12px}
+.row.sig-flash,.frow.sig-flash,tr.sig-flash{animation:rowflash 1.6s ease-out}
+@keyframes rowflash{0%{background:var(--accent-bg)}100%{background:transparent}}
+.lrow{display:block;width:100%;padding:12px 16px;border-bottom:1px solid var(--line)}
+.lrow:hover{background:var(--bg-hover)}
+.lrow[aria-selected=true]{background:var(--bg-sel);box-shadow:inset 2px 0 0 var(--accent)}
+.lrow .l1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.lrow .name{font-weight:600}
+.lrow .desc{color:var(--text-2);font-size:12px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lrow .meta{color:var(--text-3);font-size:11.5px;margin-top:6px;display:flex;justify-content:space-between;gap:12px}
+
+/* ── detail ────────────────────────────── */
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 16px 16px}
+.dhead h2{font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.015em}
+.dhead .who{color:var(--text-2);margin-top:4px}
+.dhead .desc{color:var(--text-2);margin-top:8px;max-width:72ch}
+.dhead .acts{display:flex;gap:8px;flex:none;align-items:center}
+.back{display:none;padding:12px 16px 0;color:var(--text-2);font-weight:500}
+.grid{display:grid;gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grid>div{background:var(--bg);padding:12px 16px;min-width:0}
+.grid .k{font-size:11.5px;color:var(--text-2);white-space:nowrap}
+.grid .v{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-top:2px;white-space:nowrap}
+.grid .s{font-size:11.5px;color:var(--text-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live{grid-template-columns:repeat(4,minmax(0,1fr))}
+.live .v.big{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.live .s{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.stats,.meta4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cdbar{height:2px;background:var(--line);margin-top:8px;border-radius:1px;overflow:hidden}
+.cdbar b{display:block;height:100%;background:var(--text-2);width:0}
+.pend{color:var(--text);font-weight:500}
+.new{font-size:11px;font-weight:600;color:var(--accent);margin-left:8px;letter-spacing:.02em}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:24px 16px 10px}
+.sec h3{font-size:13px;font-weight:600}
+.sec .aux{font-size:12px;color:var(--text-3)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--text-2);padding:16px 16px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%}
+.legend i.ln{width:14px;height:2px;border-radius:1px;background:var(--accent)}
+.legend i.bd{width:12px;height:10px;border-radius:2px;background:var(--band);box-shadow:inset 0 0 0 1px var(--line-2)}
+.chart{position:relative;height:232px;margin:4px 0 0 16px}
+.chart svg{display:block;overflow:visible}
+.chart text{font-size:10.5px;fill:var(--text-3);font-variant-numeric:tabular-nums}
+.ctip{position:absolute;top:8px;pointer-events:none;background:var(--bg);border:1px solid var(--line-2);border-radius:6px;box-shadow:var(--shadow);
+  padding:8px 10px;font-size:12px;white-space:nowrap;z-index:2}
+.ctip .d{color:var(--text-2);font-size:11.5px}.ctip .e{font-weight:600;font-size:13px}
+.tabs{display:flex;gap:4px;padding:0 6px;margin-top:24px;border-bottom:1px solid var(--line)}
+.tabs button{position:relative;padding:8px 10px;color:var(--text-2);font-weight:500}
+.tabs button:hover{color:var(--text)}
+.tabs button[aria-selected=true]{color:var(--text)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--text)}
+.tabs .n{color:var(--text-3);font-weight:400;margin-left:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:500;color:var(--text-3)}
+td{font-size:12.5px}
+th:first-child,td:first-child{padding-left:16px}th:last-child,td:last-child{padding-right:16px}
+th.num,td.num{text-align:right}
+tbody tr:hover{background:var(--bg-hover)}
+.note{padding:16px;color:var(--text-2);max-width:64ch}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;padding:16px}
+.kv dt{color:var(--text-2)}.kv dd{margin:0;font-weight:500}
+.sigkv{padding-top:4px}
+.sigkv dd{max-width:76ch}
+.sigkv dd:first-of-type{font-weight:400}
+.aside{color:var(--text-3);font-weight:400;margin-left:6px}
+td .h{display:inline-flex;align-items:center;gap:8px}
+td .h b{font-weight:600;font-size:12px;letter-spacing:.02em}
+td.why{white-space:normal;min-width:22ch}
+.more{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 16px}
+a.btn{text-decoration:none;color:inherit}
+.pad-b{height:40px}
+
+/* ── library controls ──────────────────── */
+.pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.pick .lab{color:var(--text-2);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+.seg button{height:26px;padding:0 10px;font-size:12.5px;font-weight:500;color:var(--text-2);border-right:1px solid var(--line-2)}
+.seg button:last-child{border-right:0}
+.seg button:hover{background:var(--bg-hover);color:var(--text)}
+.seg button[aria-pressed=true]{background:var(--bg-sel);color:var(--text)}
+.pick input{height:28px;width:150px;padding:0 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);font-size:12.5px;text-transform:uppercase}
+.pick input::placeholder{color:var(--text-3);text-transform:none}
+.pick .go{margin-left:auto;display:flex;align-items:center;gap:12px}
+.watching{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-size:12px}
+.watching i{width:6px;height:6px;border-radius:50%;background:var(--text);animation:pulse 2.4s ease-in-out infinite}
+.loading{padding:16px}
+.loading p{color:var(--text-2)}
+.bar{height:2px;background:var(--line);margin:12px 0 20px;overflow:hidden;border-radius:1px;max-width:320px}
+.bar b{display:block;width:35%;height:100%;background:var(--text-2);animation:slide 1.1s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+.sk{background:var(--bg-hover);border-radius:4px;animation:pulse 1.6s ease-in-out infinite}
+
+/* ── feed / account ────────────────────── */
+.frow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:2px 8px;width:100%;padding:10px 16px;border-bottom:1px solid var(--line)}
+button.frow:hover{background:var(--bg-hover)}
+.frow .t{color:var(--text-3);font-size:12px}
+.frow .h{display:flex;gap:8px;align-items:baseline;min-width:0}
+.frow .a{font-weight:600;font-size:12px;letter-spacing:.02em}
+.frow .sym{font-weight:600}
+.frow .p{font-weight:500;text-align:right}
+.frow .why{grid-column:2/4;color:var(--text-2);font-size:12px}
+.frow .lv{grid-column:2/4;color:var(--text-3);font-size:11.5px}
+.quiet{padding:4px 16px 16px;color:var(--text-3);font-size:12px}
+.acct{border-top:1px solid var(--line);margin-top:8px}
+.acct .sum{padding:0 16px 8px;color:var(--text-2);font-size:12px}
+.acct .kill{color:var(--down);font-weight:600}
+
+/* ── info tip ──────────────────────────── */
+.itip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:5px;border:1px solid var(--text-3);border-radius:50%;
+  color:var(--text-3);font-size:9.5px;font-weight:700;line-height:1;font-style:normal;vertical-align:-2px;cursor:help;flex:none;letter-spacing:0;text-transform:none}
+.itip::before{content:"i"}
+.itip:hover,.itip:focus-visible,.itip[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+.itip:focus-visible{outline-offset:1px;border-radius:50%}
+#tipbox{position:fixed;z-index:30;max-width:280px;padding:8px 10px;background:var(--bg);border:1px solid var(--line-2);border-radius:6px;box-shadow:var(--shadow);
+  color:var(--text-2);font-size:12px;line-height:1.45;font-weight:400;white-space:pre-line;pointer-events:none}
+
+/* ── trading ───────────────────────────── */
+.tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.05em;line-height:14px;padding:0 4px;border:1px solid var(--line-2);border-radius:3px;color:var(--text-2);vertical-align:1px;white-space:nowrap}
+.tag.live{color:var(--warn);border-color:currentColor}
+.btn.danger{color:var(--down)}
+.btn.stop{background:var(--down);border-color:var(--down);color:#fff}
+.btn.stop:hover{background:var(--down);filter:brightness(1.08)}
+.seg button:disabled{opacity:.45;cursor:default;background:none}
+.in{height:28px;padding:0 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--bg);font-size:12.5px;width:100%;max-width:320px}
+.in::placeholder{color:var(--text-3)}
+select.in{width:auto;max-width:280px;padding-right:4px;font:inherit;font-size:12.5px;color:var(--text)}
+#bar{min-width:0}
+.banner{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg-sub)}
+.banner .grow{flex:1 1 320px;min-width:0;color:var(--text-2)}
+.banner .grow b{color:var(--text);font-weight:600}
+.banner.kill{background:var(--down-bg)}
+.banner.kill .grow b{color:var(--down)}
+.banner.bad .grow b{color:var(--down)}
+.appr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--accent-bg)}
+.appr .q{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.appr .what{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.appr .what .mut{font-weight:400;font-size:13px}
+.appr .nums{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--text-2)}
+.appr .nums b{color:var(--text);font-weight:600}
+.appr .why{color:var(--text-2);font-size:12px}
+.appr .do{grid-column:2;grid-row:1/6;display:flex;align-items:center;gap:8px}
+.appr .left{color:var(--text-2);font-size:12px;margin-right:8px;white-space:nowrap}
+.topkill{display:flex;align-items:center;margin-left:-12px}
+.topkill:empty{display:none}
+.topkill .albtn{color:var(--down)}
+.tpage{padding-bottom:40px}
+#trading-col{container-type:inline-size}
+.subtabs{margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs a{position:relative;padding:8px 10px;color:var(--text-2);font-weight:500;text-decoration:none;white-space:nowrap}
+.subtabs a:hover{color:var(--text)}
+.subtabs a[aria-current=page]{color:var(--text)}
+.subtabs a[aria-current=page]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--text)}
+.subtabs .dot,.dtabs .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:2px}
+.ov5{grid-template-columns:repeat(5,minmax(0,1fr));border-top:0}
+.jlist{border-top:1px solid var(--line)}
+.dayh{padding:14px 16px 6px;font-size:11.5px;font-weight:600;color:var(--text-2);background:var(--bg-sub);border-bottom:1px solid var(--line)}
+.chips{padding:16px 16px 12px}
+.chips .n{color:var(--text-3);font-weight:400;margin-left:5px}
+.morerow{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.formhead{border-top:1px solid var(--line);margin-top:20px;align-items:center}
+.connwrap{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+@container (min-width:1120px){.connwrap{grid-template-columns:minmax(0,728px) minmax(0,420px)}.connwrap #tr-safe{order:2}}
+@container (max-width:900px){.ov5{grid-template-columns:repeat(3,minmax(0,1fr))}.ov5>div:last-child{grid-column:span 2}}
+@container (max-width:460px){.ov5{grid-template-columns:repeat(2,minmax(0,1fr))}.ov5>div:last-child{grid-column:auto}.ov5>div:first-child{grid-column:1/-1}}
+.note code,.hint code{font-size:12px}
+.tpage h2{font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.015em;padding:20px 16px 0}
+.tpage .lead{color:var(--text-2);padding:6px 16px 0;max-width:72ch}
+.safe{margin:4px 16px 16px;padding:14px 16px;border:1px solid var(--line-2);border-left:3px solid var(--warn);border-radius:6px;background:var(--bg-sub);max-width:680px}
+.safe h4{margin:0;font-size:14px;font-weight:650}
+.safe ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;color:var(--text-2)}
+.safe li{padding-left:14px;position:relative}
+.safe li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--text-3)}
+.safe b{color:var(--text);font-weight:600}
+.setup{margin:0 16px 16px;padding:14px 16px;border:1px solid var(--line-2);border-radius:6px;max-width:680px}
+.setup p{color:var(--text-2);margin-bottom:12px}
+.setup .bar{margin:12px 0 0}
+.form{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px 16px;padding:0 16px 8px;max-width:712px}
+.form>.lab{color:var(--text-2);padding-top:5px;white-space:nowrap}
+.form .hint{color:var(--text-3);font-size:12px;margin-top:4px;max-width:60ch}
+.form .hint.warn{color:var(--warn)}
+.form .f{min-width:0}
+.form .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exlist{max-height:214px;overflow:auto;border:1px solid var(--line-2);border-radius:6px;margin-top:6px;max-width:420px}
+.exlist button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:6px 10px;border-bottom:1px solid var(--line)}
+.exlist button:last-child{border-bottom:0}
+.exlist button:hover{background:var(--bg-hover)}
+.exlist .none{padding:8px 10px;color:var(--text-3)}
+.fmsg{padding:0 16px 8px;max-width:712px}
+.fmsg .ok{color:var(--up)}.fmsg .bad{color:var(--down)}
+.trow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:0 16px}
+.trow .lab{color:var(--text-2)}
+.modes{display:grid;gap:2px;padding:10px 16px 0;font-size:12px;color:var(--text-3);max-width:76ch}
+.modes .on{color:var(--text)}
+.modes b{font-weight:600}
+.pos4{margin-top:14px;border-bottom:0}
+.aiv{color:var(--text-2);font-size:12px}
+.aiv b{color:var(--text);font-weight:600}
+.aiv .veto,.dec.veto{color:var(--down)}
+.dec{font-weight:600;white-space:nowrap}
+.dec.skip{color:var(--text-3);font-weight:500}
+.aigrid .s{white-space:normal}
+.aihint{padding:6px 16px 0;font-size:12px;color:var(--text-3);max-width:76ch}
+.aisum{padding:12px 16px 4px;color:var(--text-2);max-width:80ch}
+.aisum b{font-weight:600;color:var(--text)}
+.subh{padding:20px 16px 10px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.subh .aux{font-weight:400;color:var(--text-3)}
+.sw:disabled{opacity:.45;cursor:default}
+.jrow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 12px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.jrow .t{color:var(--text-3);font-size:12px;padding-top:1px}
+.jrow .x{color:var(--text-2);font-size:12px;grid-column:2}
+td.acts{text-align:right}
+td.acts .btn{height:24px;padding:0 8px;font-size:12px;margin-left:4px}
+td.wrap{white-space:normal}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.4);padding:16px}
+.dialog{width:440px;max-width:100%;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;box-shadow:var(--shadow);padding:20px}
+.dialog h3{font-size:15px;font-weight:650}
+.dialog p{color:var(--text-2);margin-top:8px}
+.dialog p b{color:var(--text);font-weight:600}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+/* ── empty state ───────────────────────── */
+.empty{max-width:640px;padding:56px 32px 32px}
+.empty h2{font-size:20px;font-weight:650;letter-spacing:-.015em}
+.empty p{color:var(--text-2);margin-top:8px;max-width:56ch;font-size:14px;line-height:1.5}
+.empty .btn{margin-top:20px;height:32px;padding:0 14px;font-size:13px}
+.empty .steps{margin:40px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.empty .steps li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--text-2)}
+.empty .steps b{color:var(--text);font-weight:600}
+.empty .steps .i{color:var(--text-3)}
+.empty h3{font-size:12px;font-weight:600;margin-top:40px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.empty .lrow{padding:12px 0}
+.empty .lrow:hover{background:none}.empty .lrow:hover .name{color:var(--accent)}
+
+/* ── responsive ────────────────────────── */
+@container (min-width:920px){.stats{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@container (max-width:600px){.live{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:460px){.stats,.meta4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1180px){
+  #v-active{grid-template-columns:296px minmax(0,1fr);grid-template-rows:minmax(0,auto) minmax(0,1fr);grid-template-areas:"watch detail" "side detail"}
+  #v-active .col-watch{max-height:50vh}
+  #v-active .col-side{border-left:0;border-right:1px solid var(--line);border-top:1px solid var(--line)}
+  #v-active.is-empty.has-log{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"detail" "side"}
+  #v-library{grid-template-columns:300px minmax(0,1fr)}
+}
+@media (max-width:760px){
+  html,body{height:auto}
+  body{display:block}
+  .top{position:sticky;top:0;z-index:5;height:48px;gap:12px}
+  .conn .upd,.conn .sep{display:none}
+  .albtn .s{display:none}
+  .topkill,#conn-text{display:none}
+  .nav button{padding:0 7px}
+  .appr{grid-template-columns:minmax(0,1fr)}
+  .appr .do{grid-column:1;grid-row:auto;margin-top:6px}
+  .form{grid-template-columns:minmax(0,1fr);gap:4px}
+  .form>.lab{padding-top:10px}
+  .almenu{right:-8px}
+  .shell,#v-active,#v-library,#v-active.is-empty.has-log{display:block}
+  .col{overflow:visible}
+  #v-active .col-watch{max-height:none}
+  .col-watch,.col-side{border:0!important;border-bottom:1px solid var(--line)!important}
+  .colhead{position:static}
+  body[data-pane=detail] .shell:not(.is-empty) .col-watch,body[data-pane=detail] .shell:not(.is-empty) .col-side{display:none}
+  body[data-pane=list] .shell:not(.is-empty) .col-detail{display:none}
+  .back{display:block}
+  .dhead{flex-wrap:wrap}
+  .empty{padding:32px 16px}
+  .pick .go{margin-left:0;width:100%;justify-content:space-between}
+  .foot{border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-pane="list">
+<header class="top">
+  <div class="brand">stratbook</div>
+  <nav class="nav" aria-label="Views">
+    <button data-view="active" aria-current="true">Active<span class="n" id="n-active"></span></button>
+    <button data-view="library" aria-current="false">Library<span class="n" id="n-library"></span></button>
+    <button data-view="trading" aria-current="false">Trading<span class="n" id="n-trading"></span></button>
+  </nav>
+  <div class="conn" id="conn" data-s="wait" role="status">
+    <span class="dot"></span><span id="conn-text">Connecting</span>
+    <span class="sep"></span><span class="upd" id="upd"></span>
+  </div>
+  <div class="topkill" id="topkill"></div>
+  <div class="alerts" id="alerts"></div>
+</header>
+<div id="bar"></div>
+
+<main class="shell" id="v-active">
+  <aside class="col col-watch" id="watch" aria-label="Active strategies"></aside>
+  <section class="col col-detail" id="detail"></section>
+  <aside class="col col-side" id="side" aria-label="Signal feed"></aside>
+</main>
+<main class="shell" id="v-library" hidden>
+  <aside class="col col-watch" id="lib-list" aria-label="Strategy library"></aside>
+  <section class="col col-detail" id="lib-detail"></section>
+</main>
+
+<main class="shell" id="v-trading" hidden>
+  <section class="col" id="trading-col" aria-label="Trading"><div class="tpage">
+    <div id="tr-head"></div><div id="tr-main"></div><div id="tr-conn" hidden></div><div id="tr-formhead" hidden></div>
+    <div class="connwrap" id="tr-connwrap" hidden><div id="tr-safe"></div><div id="tr-form"></div></div>
+  </div></section>
+</main>
+<div id="modal"></div>
+<div id="tipbox" role="tooltip" hidden></div>
+
+<footer class="foot">Backtests are hypothetical and do not include trading fees or slippage. Past results do not predict future ones. Nothing here is financial advice.</footer>
+
+<script>
+"use strict";
+(() => {
+const qs = new URLSearchParams(location.search);
+if (qs.get("theme")) document.documentElement.dataset.theme = qs.get("theme");
+
+const $ = s => document.querySelector(s);
+const S = {
+  data: null, view: "active", sel: null, lib: null, libSym: {}, tab: "trades",
+  bt: new Map(), busy: null, err: null, pending: null,
+  sse: false, offset: 0, lastMsg: 0, flash: new Map(), flashId: new Map(), dtab: {}, dseen: {},
+};
+const CH = {};                      // chart data by key
+const START_EQUITY = 10000;
+
+/* ── formatting ─────────────────────────── */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MINUS = "−", DASH = "—";
+const isNum = v => typeof v === "number" && isFinite(v);
+function fmtP(p){
+  if (!isNum(p)) return DASH;
+  const a = Math.abs(p);
+  const d = a >= 100 ? 2 : a >= 1 ? 4 : 6;
+  return p.toLocaleString("en-US", {minimumFractionDigits: a >= 100 ? 2 : 2, maximumFractionDigits: d});
+}
+const sign = v => v > 0 ? "+" : v < 0 ? MINUS : "";
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+const fmtPct = (v, d = 2) => isNum(v) ? `${sign(v)}${Math.abs(v).toFixed(d)}%` : DASH;
+const pctHTML = (v, d = 2) => isNum(v) ? `<span class="${cls(v)}">${fmtPct(v, d)}</span>` : DASH;
+const fmtUsd = (v, d = 2) => isNum(v) ? `${v < 0 ? MINUS : ""}$${Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d})}` : DASH;
+const fmtUsdS = (v, d = 2) => isNum(v) ? `${sign(v)}$${Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d})}` : DASH;
+const fmtN = (v, d = 2) => isNum(v) ? v.toFixed(d) : DASH;
+const p2 = n => String(n).padStart(2, "0");
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtDay(ts, year){ if (!isNum(ts)) return DASH; const d = new Date(ts); return `${MON[d.getMonth()]} ${d.getDate()}${year ? ", " + d.getFullYear() : ""}`; }
+function fmtDT(ts){ if (!isNum(ts)) return DASH; const d = new Date(ts); return `${MON[d.getMonth()]} ${d.getDate()}, ${p2(d.getHours())}:${p2(d.getMinutes())}`; }
+function fmtClock(ts, secs){ const d = new Date(ts); return `${p2(d.getHours())}:${p2(d.getMinutes())}${secs ? ":" + p2(d.getSeconds()) : ""}`; }
+function fmtFeedTime(ts){ const d = new Date(ts), n = new Date(); return d.toDateString() === n.toDateString() ? fmtClock(ts) : `${MON[d.getMonth()]} ${d.getDate()}`; }
+const now = () => Date.now() + S.offset;
+const human = k => String(k).replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+const TF_WORD = {m: "minute", h: "hour", d: "day", w: "week"};
+function tfLong(tf){ const m = /^(\d+)([mhdw])$/.exec(tf || ""); return m ? `${m[1]}-${TF_WORD[m[2]]} candles` : esc(tf || ""); }
+const modeWord = m => m === "agentic" ? "AI-assisted" : "Rule-based";
+const EXIT_WORD = {signal: "Strategy exit", stop: "Stop hit", target: "Target hit", stop_gap: "Stop hit (price gapped)"};
+const actWord = a => a === "long" ? "LONG" : a === "short" ? "SHORT" : a === "flat" ? "EXIT" : "";
+const actCls = a => a === "long" ? "up" : a === "short" ? "down" : "";
+const sideHTML = s => `<span class="${s === "short" ? "down" : "up"}">${s === "short" ? "Short" : "Long"}</span>`;
+
+const TIPS = {
+  ret: "Total gain or loss if you had followed every trade with $10,000, before fees and slippage.",
+  oos: "Results on the most recent 30% of the data. The strategy's settings were never tuned on this part, so it is the more honest test.",
+  dd: "The largest peak-to-bottom drop in account value along the way. Smaller is easier to live with.",
+  win: "Share of closed trades that made money.",
+  trades: "Number of completed trades in the test period.",
+  pf: "Money made on winning trades divided by money lost on losing trades. Above 1 means winners outweighed losers.",
+  avgr: "Average result per trade, measured in multiples of the amount risked. +1.0R means the average trade made as much as it put at risk.",
+  sharpe: "Sharpe ratio: return relative to how bumpy the ride was. Above 1 is generally considered good.",
+  pos: "Where the strategy stands if you had followed all of its signals. This is simulated, not a real order.",
+  sig: "The strategy's decision on the most recently closed candle.",
+  cd: "Strategies only decide when a candle closes. This is the time left on the current one.",
+};
+
+try { const d = JSON.parse(sessionStorage.getItem("stratbook.dtab") || "{}"); if (d && typeof d === "object") S.dtab = d; } catch (e){ /* tabs start on Signal history */ }
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-dt]");
+  if (!t || !S.sel) return;
+  S.dtab[S.sel] = t.dataset.dt;
+  try { sessionStorage.setItem("stratbook.dtab", JSON.stringify(S.dtab)); } catch (e2){ /* remembered for this page load only */ }
+  paint();
+});
+
+/* ── info tip: one small "i" after a label; the text shows on hover, keyboard focus or tap ── */
+const itip = text => text ? `<button type="button" class="itip" aria-label="More information" aria-expanded="false" data-tip="${esc(text)}"></button>` : "";
+const TIP = {el: null, pinned: false};
+function showTip(el, pinned){
+  const box = $("#tipbox");
+  if (TIP.el && TIP.el !== el) hideTip(true);
+  TIP.el = el; TIP.pinned = !!pinned;
+  box.textContent = el.dataset.tip || ""; box.hidden = false;
+  el.setAttribute("aria-describedby", "tipbox"); el.setAttribute("aria-expanded", "true");
+  const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
+  const top = r.top - h - 8 >= 8 ? r.top - h - 8 : Math.min(r.bottom + 8, Math.max(8, vh - h - 8));   // above, else below: never over the icon's own row
+  box.style.top = top + "px";
+  box.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8)) + "px";
+}
+function hideTip(force){
+  if (!TIP.el || (TIP.pinned && !force)) return;
+  TIP.el.removeAttribute("aria-describedby"); TIP.el.setAttribute("aria-expanded", "false");
+  TIP.el = null; TIP.pinned = false; $("#tipbox").hidden = true;
+}
+const tipOf = e => e.target && e.target.closest ? e.target.closest(".itip") : null;
+document.addEventListener("mouseover", e => { const t = tipOf(e); if (t && !TIP.pinned) showTip(t, false); });
+document.addEventListener("mouseout", e => { if (tipOf(e)) hideTip(false); });
+document.addEventListener("focusin", e => { const t = tipOf(e); if (t && !(TIP.pinned && TIP.el === t)) showTip(t, false); });
+document.addEventListener("focusout", e => { if (tipOf(e)) hideTip(true); });
+document.addEventListener("click", e => {
+  const t = tipOf(e);
+  if (!t){ hideTip(true); return; }
+  e.preventDefault(); e.stopPropagation();
+  if (TIP.el === t && TIP.pinned) hideTip(true); else showTip(t, true);
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(true); });
+addEventListener("scroll", () => hideTip(true), true);
+addEventListener("resize", () => hideTip(true));
+
+/* ── data helpers ───────────────────────── */
+const active = () => (S.data && S.data.active) || [];
+const library = () => (S.data && S.data.library) || [];
+const sigLog = () => (S.data && S.data.signal_log) || [];
+const byId = id => active().find(a => a.id === id);
+const sigKey = s => `${s.strategy}|${s.symbol}|${s.bar_ts}|${s.action}`;
+const idOf = (strategy, symbol) => `${strategy}:${symbol}`;
+function upnl(it){
+  const t = it.open_trade; if (!t) return null;
+  if (!isNum(it.price) || !isNum(t.entry) || !t.entry) return isNum(t.unrealized_pct) ? t.unrealized_pct : null;
+  return (t.side === "short" ? (t.entry - it.price) : (it.price - t.entry)) / t.entry * 100;
+}
+function stateHTML(it){
+  const s = String(it.state || "");
+  const l = s.toLowerCase();
+  if (l.includes("signal")){
+    const c = l.includes("long") ? "long" : l.includes("short") ? "short" : "exit";
+    return `<span class="st ${c}"><i></i>${esc(s)}</span>`;
+  }
+  if (l.startsWith("in ")) return `<span class="st hold ${l.includes("short") ? "short" : "long"}"><i></i>${l.includes("short") ? "In short" : "In long"}</span>`;
+  if (l === "loading") return `<span class="st idle">Loading…</span>`;
+  return `<span class="st idle">${esc(s || "Waiting")}</span>`;
+}
+
+/* ── render plumbing ────────────────────── */
+function setHTML(el, html){ if (el._h === html) return false; el.innerHTML = html; el._h = html; return true; }
+let raf = 0;
+function render(){ if (raf) return; raf = requestAnimationFrame(() => { raf = 0; paint(); }); }
+function paint(){
+  if (!S.data){ return; }
+  if (TIP.el && !TIP.el.isConnected) setTimeout(() => { if (TIP.el && !TIP.el.isConnected) hideTip(true); }, 0);
+  normalize();
+  document.querySelectorAll(".nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.view === S.view)));
+  $("#n-active").textContent = active().length ? active().length : "";
+  $("#n-library").textContent = library().length ? library().length : "";
+  $("#v-active").hidden = S.view !== "active";
+  $("#v-library").hidden = S.view !== "library";
+  $("#v-trading").hidden = S.view !== "trading";
+  if (S.view === "active"){ paintWatch(); paintDetail(); paintSide(); }
+  else if (S.view === "trading") paintTrading();
+  else paintLibrary();
+  paintBar();
+  paintLive(); paintClock(); drawCharts(); applyFlash();
+}
+function normalize(){
+  const ids = active().map(a => a.id);
+  if (S.pending && (ids.includes(S.pending.id) || Date.now() > S.pending.until)) S.pending = null;
+  if (!ids.includes(S.sel) && !(S.pending && S.pending.id === S.sel)) S.sel = ids[0] || null;
+  const libs = library().map(l => l.strategy);
+  if (!libs.includes(S.lib)) S.lib = libs[0] || null;
+}
+
+/* ── active: watchlist ──────────────────── */
+function paintWatch(){
+  const list = active(), el = $("#watch");
+  const sh = $("#v-active");
+  sh.classList.toggle("is-empty", !list.length && !S.pending);
+  sh.classList.toggle("has-log", sigLog().length > 0);
+  el.hidden = !list.length && !S.pending;
+  const inTrade = list.filter(a => a.open_trade).length;
+  setHTML(el, `<div class="colhead"><span>Active</span><span class="aux">${list.length} watched live${inTrade ? ` · ${inTrade} in a trade` : ""}</span></div>` +
+    list.map(a => {
+      const id = esc(a.id);
+      const right = a.open_trade ? `${stateHTML(a)} <span data-live="${id}" data-f="upnl"></span>` : stateHTML(a);
+      const tm = (a.trade && a.trade.connection && a.trade.mode) || "off";
+      return `<button class="row" data-id="${id}" aria-selected="${a.id === S.sel}">
+        <span class="sym">${esc(a.symbol)}</span><span class="px" data-live="${id}" data-f="price"></span>
+        <span class="sub"><span class="ell">${esc(a.strategy)} · ${esc(a.timeframe)}</span>${tm !== "off" ? `<span class="tag ${tm === "auto" && isLive(connBy(a.trade.connection)) ? "live" : ""}" title="${tm === "auto" ? "Places orders automatically" : "Asks you before each order"}${a.trade.ai_filter ? ". Entries are reviewed by the AI filter first" : ""}">${tm === "auto" ? "AUTO" : "ASK"}${a.trade.ai_filter ? "·AI" : ""}</span>` : ""}</span><span class="r">${right}</span>
+      </button>`;
+    }).join(""));
+}
+
+/* ── active: detail ─────────────────────── */
+function paintDetail(){
+  const el = $("#detail"), it = byId(S.sel);
+  let html;
+  if (!active().length && !S.pending) html = emptyHTML();
+  else if (!it) html = `<button class="back" data-act="back">‹ Active</button><div class="dhead"><div><h2>${esc((S.sel || "").split(":")[1] || "")}</h2><div class="who">Starting live tracking…</div></div></div><div class="loading"><div class="bar"><b></b></div></div>`;
+  else html = detailHTML(it);
+  const key = S.sel || "";
+  if (setHTML(el, html) && el._k !== key){ el.scrollTop = 0; }
+  el._k = key;
+}
+function detailHTML(it){
+  const id = esc(it.id), sg = it.signal || {}, ot = it.open_trade;
+  const act = actWord(sg.action);
+  const levels = [isNum(sg.stop) ? `Stop ${fmtP(sg.stop)}` : "", isNum(sg.target) ? `Target ${fmtP(sg.target)}` : ""].filter(Boolean).join(" · ");
+  const sigV = act ? `<span class="${actCls(sg.action)}">${act === "EXIT" ? "Exit" : act === "LONG" ? "Go long" : "Go short"}</span>` : `<span class="mut">No action</span>`;
+  const log = sigLog().filter(s => s.strategy === it.strategy && s.symbol === it.symbol);
+  const head = `<button class="back" data-act="back">‹ Active</button>
+    <div class="dhead"><div style="min-width:0">
+      <h2>${esc(it.symbol)}</h2>
+      <div class="who">${esc(it.strategy)} · ${tfLong(it.timeframe)} · ${modeWord(it.mode)}</div>
+    </div><div class="acts"><button class="btn" data-act="deactivate" data-strategy="${esc(it.strategy)}" data-symbol="${esc(it.symbol)}" ${S.busy === it.id ? "disabled" : ""} title="Stop watching this strategy live. You can activate it again from the Library.">${S.busy === it.id ? "Stopping…" : "Deactivate"}</button></div></div>`;
+  const live = `<div class="grid live">
+    <div><div class="k">Last price</div><div class="v big" data-live="${id}" data-f="price"></div><div class="s" data-live="${id}" data-f="ohlc"></div></div>
+    <div><div class="k">Candle closes in${itip(`${TIPS.cd}`)}</div><div class="v big" data-cd="${id}"></div><div class="cdbar"><b data-cdbar="${id}"></b></div></div>
+    <div><div class="k">Latest decision${itip(`${TIPS.sig}`)}${it.fresh_signal ? `<span class="new">NEW</span>` : ""}</div><div class="v">${sigV}</div>
+      <div class="s wrap" title="${esc(sg.reason)}">${esc(sg.reason || (it.state === "Loading" ? "Loading history" : ""))}${levels ? `${sg.reason ? " · " : ""}${levels}` : ""}</div></div>
+    <div><div class="k">Simulated position${itip(`${TIPS.pos}`)}</div>
+      ${positionHTML(it, id)}</div>
+  </div>`;
+  const lv = v => isNum(v) ? `${fmtP(v)} <span class="aside" data-live="${id}" data-f="dist" data-lv="${v}"></span>` : `<span class="mut">None</span>`;
+  const st = statusText(it);
+  const now_ = `<div class="sec"><h3>Current signal</h3><span class="aux">${isNum(it.activated_at) ? `Watching since ${fmtDT(it.activated_at * 1000)}` : ""}</span></div>
+    <dl class="kv sigkv">
+      <dt>Status${itip(st.tip)}</dt><dd>${esc(st.text)}</dd>
+      <dt>Decision</dt><dd>${sigV}${isNum(sg.bar_ts) ? ` <span class="aside">${fmtDT(sg.bar_ts)}</span>` : ""}</dd>
+      <dt>Why</dt><dd>${sg.reason ? esc(sg.reason) : `<span class="mut">${DASH}</span>`}</dd>
+      <dt>Stop${itip(`The price at which the strategy would give up on the trade to limit the loss.`)}</dt><dd>${lv(sg.stop)}</dd>
+      <dt>Target${itip(`The price at which the strategy would take its profit.`)}</dt><dd>${lv(sg.target)}</dd>
+    </dl>`;
+  // one tab group under the Trading block; the choice is remembered per item for the session
+  const tr = it.trade || {}, reviews = (aiFilter().recent || []).filter(r => r.strategy === it.strategy && r.symbol === it.symbol);
+  const nAi = Math.max((it.ai && it.ai.reviews) || 0, reviews.length), hasAi = !!tr.ai_filter || nAi > 0;
+  const tabs = [["history", "Signal history", log.length]]; if (hasAi) tabs.push(["ai", "AI filter", nAi]); tabs.push(["about", "About", null]);
+  const tab = tabs.some(t => t[0] === S.dtab[it.id]) ? S.dtab[it.id] : "history";
+  const seen = S.dseen[it.id] = S.dseen[it.id] || {history: log.length, ai: nAi};
+  seen[tab] = tab === "ai" ? nAi : log.length;                                  // what is on screen counts as seen
+  const fresh = k => k !== tab && ((k === "history" && log.length > seen.history) || (k === "ai" && nAi > seen.ai));
+  let pane;
+  if (tab === "ai") pane = `<div style="height:12px"></div>${aiStatsHTML(it.ai)}${aiRecentHTML(reviews.slice(0, 8), false)}`;
+  else if (tab === "about"){
+    const ps = Object.entries(it.params || {});
+    pane = `${it.description ? `<p class="note">${esc(it.description)}</p>` : ""}
+      ${ps.length ? `<dl class="kv" ${it.description ? 'style="padding-top:0"' : ""}>${ps.map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("")}</dl>` : ""}
+      <div class="more" ${it.description || ps.length ? "" : 'style="padding-top:16px"'}><a class="btn" href="#library/${encodeURIComponent(it.strategy)}/${encodeURIComponent(it.symbol)}">View backtest in Library</a></div>`;
+  } else pane = log.length ? `<div class="tw"><table><thead><tr><th>Time</th><th>Signal</th><th class="num">Price</th><th class="num">Stop</th><th class="num">Target</th><th>Why</th></tr></thead><tbody>${
+      log.map(s => `<tr data-sig="${esc(sigKey(s))}"><td>${fmtDT(s.logged_at ? s.logged_at * 1000 : s.bar_ts)}</td><td><span class="h"><b class="${actCls(s.action)}">${actWord(s.action)}</b></span></td><td class="num">${fmtP(s.price)}</td><td class="num">${fmtP(s.stop)}</td><td class="num">${fmtP(s.target)}</td><td class="mut why">${esc(s.reason)}</td></tr>`).join("")
+    }</tbody></table></div>` : `<p class="note">No signals yet.</p>`;
+  const group = `<div class="tabs dtabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-dt="${k}" aria-selected="${k === tab}">${l}${n != null ? `<span class="n">${n}</span>` : ""}${fresh(k) ? `<i class="dot" title="New since you last looked"></i>` : ""}</button>`).join("")}</div>${pane}`;
+  return head + live + now_ + tradeCtlHTML(it) + group + `<div class="pad-b"></div>`;
+}
+function statusText(it){
+  const ot = it.open_trade, sg = it.signal || {}, pend = pendingText(it), c = it.candle;
+  if (it.state === "Loading" || (!it.signal && !isNum(it.price))) return {text: "Loading price history.", tip: "The first decision appears once the history for this market has loaded."};
+  const close = c && isNum(c.close_ts) ? (new Date(c.close_ts).toDateString() === new Date().toDateString() ? fmtClock(c.close_ts) : fmtDT(c.close_ts)) : "";
+  const next = `Strategies only decide when a candle closes.${close ? ` The next decision comes when this candle closes at ${close}.` : ""}`;
+  if (pend) return {text: `${pend}.`, tip: `The ${ot ? "exit" : "entry"} price is known as soon as that candle starts.`};
+  if (ot) return {text: `In a simulated ${ot.side === "short" ? "short" : "long"} from ${fmtP(ot.entry)}.`, tip: `${ot.just_entered ? "Entered at this candle's open. " : ""}The strategy holds until it decides to exit${isNum(sg.stop) ? " or the stop is reached" : ""}. ${next}`};
+  if (sg.action === "long" || sg.action === "short") return {text: `Decided to go ${sg.action} on the last closed candle.`, tip: next};
+  if (sg.action === "flat") return {text: "Exited on the last closed candle. Waiting for the next entry.", tip: next};
+  return {text: "Waiting for an entry.", tip: `Nothing to do on the last closed candle. ${next}`};
+}
+function tradeSig(t){ return t ? `${t.side}|${t.entry}|${t.entry_ts}|${t.just_entered ? 1 : 0}` : ""; }
+function pendingText(it){
+  // "pending" covers the moment between a candle close and the first price of the next candle, before the fill is known
+  const pd = it.pending, ot = it.open_trade;
+  if (!pd || typeof pd !== "object") return "";
+  if (pd.kind === "exit") return ot ? "Exiting at the next candle open" : "";
+  if (pd.kind === "entry") return ot && ot.side === pd.side ? "" : `Entering ${pd.side === "short" ? "SHORT" : "LONG"} at the next candle open`;
+  return "";
+}
+function positionHTML(it, id){
+  const ot = it.open_trade, lx = it.last_exit, pend = pendingText(it);
+  let v, s, title = "";
+  if (ot){
+    v = `${sideHTML(ot.side)} <span data-live="${id}" data-f="upnl"></span>`;
+    if (pend){ title = `${pend}. ${ot.side === "short" ? "Short" : "Long"} from ${fmtP(ot.entry)}.`; s = `<span class="pend">${pend}</span> · from ${fmtP(ot.entry)}`; }
+    else if (ot.just_entered){ s = `from ${fmtP(ot.entry)} · Entered at this candle's open (simulated)`; title = "The strategy signalled on the last closed candle. The simulated entry is filled at the opening price of the current candle."; }
+    else s = `from ${fmtP(ot.entry)} · ${fmtDT(ot.entry_ts)}`;
+  } else {
+    v = `<span class="mut">Not in a trade</span>`;
+    if (pend){ s = `<span class="pend">${pend}</span>`; title = `${pend}. The entry price is known once the next candle starts.`; }
+    else if (lx && isNum(lx.exit)){ s = `Last trade closed at ${fmtP(lx.exit)}${isNum(lx.pnl_pct) ? ` (${pctHTML(lx.pnl_pct)})` : ""}`; title = `${lx.side === "short" ? "Short" : "Long"} from ${fmtP(lx.entry)}, closed at ${fmtP(lx.exit)}${isNum(lx.exit_ts) ? " on " + fmtDT(lx.exit_ts) : ""} (simulated).`; }
+    else s = "Waiting for the next entry";
+  }
+  return `<div class="v">${v}</div><div class="s"${title ? ` title="${esc(title)}"` : ""}>${s}</div>`;
+}
+function emptyHTML(){
+  const libs = library().slice(0, 4);
+  return `<div class="empty">
+    <h2>Nothing is being watched yet</h2>
+    <p>Pick a strategy in the Library and activate it to follow it live.</p>
+    <button class="btn primary" data-view="library">Browse the library</button>
+    ${libs.length ? `<h3>In the library</h3>${libs.map(l => libRowHTML(l, false)).join("")}` : ""}
+  </div>`;
+}
+function loadingHTML(msg){
+  return `<div class="loading"><p>${msg}</p><div class="bar"><b></b></div>
+    <div class="sk" style="height:56px;margin-bottom:16px"></div><div class="sk" style="height:200px"></div></div>`;
+}
+
+/* ── shared: backtest block ─────────────── */
+function backtestHTML(d, chartKey, opt){
+  const m = d.metrics || {}, o = d.out_of_sample, tr = d.trades || [];
+  const stat = (k, tip, v, s) => `<div><div class="k">${k}${itip(`${tip}`)}</div><div class="v">${v}</div><div class="s">${s || "&nbsp;"}</div></div>`;
+  const span = isNum(d.from_ts) && isNum(d.to_ts) ? `${fmtDay(d.from_ts, true)} – ${fmtDay(d.to_ts, true)}` : "";
+  const tabs = [["trades", "Trade history", tr.length]];
+  tabs.push(["settings", "Settings", null]);
+  const tab = tabs.some(t => t[0] === S.tab) ? S.tab : "trades";
+  let body;
+  if (tab === "trades") body = tr.length ? `<div class="tw"><table><thead><tr><th>Opened</th><th>Closed</th><th>Side</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Profit / loss</th><th class="num">R${itip(`${TIPS.avgr}`)}</th><th>Closed by</th></tr></thead><tbody>${
+      tr.map(t => `<tr><td>${fmtDT(t.entry_ts)}</td><td>${fmtDT(t.exit_ts)}</td><td>${sideHTML(t.side)}</td><td class="num">${fmtP(t.entry)}</td><td class="num">${fmtP(t.exit)}</td><td class="num ${cls(t.pnl)}">${fmtUsdS(t.pnl)}</td><td class="num">${isNum(t.r) ? sign(t.r) + Math.abs(t.r).toFixed(2) : DASH}</td><td class="mut">${esc(EXIT_WORD[t.exit_reason] || t.exit_reason || "")}</td></tr>`).join("")
+    }</tbody></table></div>` : `<p class="note">No completed trades in this period.</p>`;
+  else {
+    const ps = Object.entries(d.params || {});
+    body = `${opt.description ? `<p class="note">${esc(opt.description)}</p>` : ""}<dl class="kv" ${opt.description ? 'style="padding-top:0"' : ""}>${
+      ps.map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(typeof v === "object" ? JSON.stringify(v) : v)}</dd>`).join("") || `<dt>Settings</dt><dd>Defaults</dd>`}</dl>`;
+  }
+  return `<div class="sec"><h3>Backtest</h3><span class="aux">${isNum(d.bars) ? d.bars.toLocaleString("en-US") + " candles" : ""}${span ? " · " + span : ""} · starting with ${fmtUsd(START_EQUITY, 0)}</span></div>
+  <div class="grid stats">
+    ${stat("Return", TIPS.ret, pctHTML(m.return_pct), isNum(m.final_equity) ? `${fmtUsd(m.final_equity, 0)} final` : "")}
+    ${stat("Untuned period", TIPS.oos, o ? pctHTML(o.return_pct) : DASH, o ? `${o.trades} trade${o.trades === 1 ? "" : "s"}${isNum(o.win_rate) ? ` · ${(o.win_rate * 100).toFixed(0)}% won` : ""}` : "")}
+    ${stat("Max drawdown", TIPS.dd, isNum(m.max_drawdown_pct) ? `${MINUS}${Math.abs(m.max_drawdown_pct).toFixed(1)}%` : DASH, "")}
+    ${stat("Win rate", TIPS.win, isNum(m.win_rate) ? (m.win_rate * 100).toFixed(0) + "%" : DASH, "")}
+    ${stat("Trades", TIPS.trades, isNum(m.trades) ? m.trades : DASH, isNum(m.net_pnl) ? `${fmtUsdS(m.net_pnl, 0)} net` : "")}
+    ${stat("Profit factor", TIPS.pf, fmtN(m.profit_factor), "")}
+    ${stat("Average trade", TIPS.avgr, isNum(m.avg_r) ? `${sign(m.avg_r)}${Math.abs(m.avg_r).toFixed(2)}R` : DASH, "")}
+    ${stat("Sharpe", TIPS.sharpe, fmtN(m.sharpe), "")}
+  </div>
+  <div class="legend"><span><i class="ln"></i>Account value</span><span><i style="background:var(--up)"></i>Winning trade</span><span><i style="background:var(--down)"></i>Losing trade</span>${o && isNum(o.from_ts) ? `<span title="${TIPS.oos}"><i class="bd"></i>Untuned period</span>` : ""}</div>
+  <div class="chart" data-chart="${esc(chartKey)}"></div>
+  <div class="tabs" role="tablist">${tabs.map(([k, l, n]) => `<button role="tab" data-act="tab" data-tab="${k}" aria-selected="${k === tab}">${l}${n != null ? `<span class="n">${n}</span>` : ""}</button>`).join("")}</div>
+  ${body}<div class="pad-b"></div>`;
+}
+
+/* ── active: signal feed + account ──────── */
+function paintSide(){
+  const el = $("#side"), log = sigLog().slice(0, 100), has = active().length > 0;
+  el.hidden = !has && !log.length && !S.pending;
+  const feed = log.length ? log.map(s => {
+    const id = idOf(s.strategy, s.symbol), tag = byId(id) ? "button" : "div";
+    const levels = [isNum(s.stop) ? `Stop ${fmtP(s.stop)}` : "", isNum(s.target) ? `Target ${fmtP(s.target)}` : ""].filter(Boolean).join(" · ");
+    const ts = s.logged_at ? s.logged_at * 1000 : s.bar_ts;
+    return `<${tag} class="frow" data-sig="${esc(sigKey(s))}" ${tag === "button" ? `data-id="${esc(id)}"` : ""}>
+      <span class="t" title="${fmtDT(ts)}">${fmtFeedTime(ts)}</span>
+      <span class="h"><span class="a ${actCls(s.action)}">${actWord(s.action)}</span><span class="sym ell">${esc(s.symbol)}</span></span>
+      <span class="p">${fmtP(s.price)}</span>
+      <span class="why">${esc(s.reason)}</span>
+      <span class="lv">${esc(s.strategy)}${s.timeframe ? " · " + esc(s.timeframe) : ""}${levels ? " · " + levels : ""}${aiNoteHTML(s)}</span>
+    </${tag}>`;
+  }).join("") : `<p class="quiet">No signals yet.</p>`;
+  setHTML(el, `<div class="colhead"><span>Signal feed</span><span class="aux">${log.length ? "newest first" : ""}</span></div>${feed}`);
+}
+
+/* ── library ────────────────────────────── */
+function libRowHTML(l, selectable){
+  const n = active().filter(a => a.strategy === l.strategy).length;
+  return `<button class="lrow" data-lib="${esc(l.strategy)}" ${selectable ? `aria-selected="${l.strategy === S.lib}"` : ""}>
+    <span class="l1"><span class="name ell">${esc(l.strategy)}</span><span class="faint">${esc(l.timeframe)}</span></span>
+    <span class="desc">${esc(l.description)}</span>
+    <span class="meta"><span class="ell">${esc((l.tags || []).join(" · "))}</span>${n ? `<span class="mut">${n} active</span>` : ""}</span>
+  </button>`;
+}
+function libSymbol(l){ return S.libSym[l.strategy] || (l.markets || [])[0] || ""; }
+function paintLibrary(){
+  const libs = library();
+  setHTML($("#lib-list"), `<div class="colhead"><span>Library</span><span class="aux">${libs.length} strateg${libs.length === 1 ? "y" : "ies"}</span></div>` + libs.map(l => libRowHTML(l, true)).join(""));
+  const el = $("#lib-detail"), l = libs.find(x => x.strategy === S.lib);
+  if (!l){ setHTML(el, `<p class="note">No strategies found.</p>`); return; }
+  const sym = libSymbol(l), id = idOf(l.strategy, sym), isActive = !!byId(id), key = l.strategy + "|" + sym;
+  const markets = [...(l.markets || [])]; if (sym && !markets.includes(sym)) markets.push(sym);
+  const risk = l.risk || {};
+  if (sym) ensureBacktest(l.strategy, sym);
+  const bt = S.bt.get(key);
+  let body = "";
+  if (!sym) body = `<p class="note">Choose a market to see how this strategy would have performed on it.</p>`;
+  else if (!bt || bt.status === "loading") body = `<div class="sec"><h3>Backtest</h3></div>` + loadingHTML(`Running the backtest on ${esc(sym)}. This usually takes a couple of seconds.`);
+  else if (bt.status === "error") body = `<div class="sec"><h3>Backtest</h3></div><p class="note">The backtest for ${esc(sym)} could not be run: ${esc(bt.error)}. Check that the symbol is spelled the way Binance lists it, for example BNBUSDT.<br><br><button class="btn" data-act="retry">Try again</button></p>`;
+  else { CH["b:" + key] = bt.data; body = backtestHTML({...bt.data, params: bt.data.params || l.params}, "b:" + key, {}); }
+  const busy = S.busy === id;
+  const go = isActive
+    ? `<span class="watching"><i></i>Watching ${esc(sym)} live</span><button class="btn" data-act="open" data-id="${esc(id)}">Open</button><button class="btn" data-act="deactivate" data-strategy="${esc(l.strategy)}" data-symbol="${esc(sym)}" ${busy ? "disabled" : ""}>Deactivate</button>`
+    : `${S.err && S.err.id === id ? `<span class="down">${esc(S.err.msg)}</span>` : ""}<button class="btn primary" data-act="activate" data-strategy="${esc(l.strategy)}" data-symbol="${esc(sym)}" ${busy || !sym || (bt && bt.status === "error") ? "disabled" : ""} title="Start watching this strategy on ${esc(sym)} with live prices. Nothing is bought or sold.">${busy ? "Activating…" : `Activate on ${esc(sym)}`}</button>`;
+  const html = `<button class="back" data-act="back">‹ Library</button>
+    <div class="dhead"><div style="min-width:0"><h2>${esc(l.strategy)}</h2>
+      <div class="who">${tfLong(l.timeframe)} · ${modeWord(l.mode)}${(l.tags || []).length ? " · " + esc(l.tags.join(", ")) : ""}</div>
+      <p class="desc">${esc(l.description)}</p></div></div>
+    <div class="grid meta4" style="border-bottom:0">
+      <div><div class="k">Risk per trade${itip(`How much of the account each trade puts at risk if its stop is hit.`)}</div><div class="v">${isNum(risk.risk_per_trade_pct) ? risk.risk_per_trade_pct + "%" : DASH}</div></div>
+      <div><div class="k">Max leverage${itip(`The largest position allowed, as a multiple of the account. 1× means no borrowing.`)}</div><div class="v">${isNum(risk.max_leverage) ? risk.max_leverage + "×" : DASH}</div></div>
+      <div><div class="k">Direction${itip(`Whether the strategy also bets on prices falling (short), or only on prices rising (long).`)}</div><div class="v">${risk.allow_short ? "Long and short" : "Long only"}</div></div>
+      <div><div class="k">Version</div><div class="v">${esc(l.version || DASH)}</div><div class="s">by ${esc(l.author || "unknown")}</div></div>
+    </div>
+    <div class="pick">
+      <span class="lab">Market</span>
+      <span class="seg">${markets.map(m => `<button data-act="sym" data-symbol="${esc(m)}" aria-pressed="${m === sym}">${esc(m)}</button>`).join("")}</span>
+      <form data-act="custom"><input name="symbol" placeholder="Other, e.g. BNBUSDT" aria-label="Other market symbol" autocomplete="off" spellcheck="false" maxlength="20"></form>
+      <span class="go">${go}</span>
+    </div>
+    <div style="border-top:1px solid var(--line)">${body}</div>`;
+  // keep whatever the user is typing in the symbol box across re-renders
+  const inp = el.querySelector("input[name=symbol]"), typed = inp ? inp.value : "", focused = inp && document.activeElement === inp;
+  if (setHTML(el, html)){
+    const n = el.querySelector("input[name=symbol]");
+    if (n && typed){ n.value = typed; }
+    if (n && focused) n.focus();
+    if (el._k !== key) el.scrollTop = 0;
+  }
+  el._k = key;
+}
+async function ensureBacktest(strategy, symbol, force){
+  const key = strategy + "|" + symbol;
+  if (S.bt.has(key) && !force) return;
+  S.bt.set(key, {status: "loading"});
+  try {
+    const r = await fetch(`/api/backtest?strategy=${encodeURIComponent(strategy)}&symbol=${encodeURIComponent(symbol)}`);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error(j.error || `server answered ${r.status}`);
+    S.bt.set(key, {status: "ok", data: j});
+  } catch (e){ S.bt.set(key, {status: "error", error: String(e.message || e).replace(/\.$/, "")}); }
+  render();
+}
+
+/* ── live paint (no re-render) ──────────── */
+function paintLive(only, prev){
+  const sel = only ? `[data-live="${CSS.escape(only)}"]` : "[data-live]";
+  document.querySelectorAll(sel).forEach(el => {
+    const it = byId(el.dataset.live); if (!it) return;
+    const f = el.dataset.f;
+    if (f === "price"){
+      const t = fmtP(it.price);
+      if (el.textContent !== t){
+        el.textContent = t;
+        if (only && isNum(prev) && isNum(it.price) && it.price !== prev){
+          const c = it.price > prev ? "flash-up" : "flash-down";
+          el.classList.remove("flash-up", "flash-down"); el.classList.add(c);
+          clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove(c), 400);
+        }
+      }
+    } else if (f === "upnl"){
+      const v = upnl(it); el.textContent = fmtPct(v); el.className = cls(v);
+    } else if (f === "dist"){
+      const l = Number(el.dataset.lv), t = isNum(it.price) && it.price ? `${Math.abs((l - it.price) / it.price * 100).toFixed(2)}% ${l >= it.price ? "above" : "below"}` : "";
+      if (el.textContent !== t) el.textContent = t;
+    } else if (f === "ohlc"){
+      const c = it.candle;
+      el.textContent = c ? `Range ${fmtP(c.low)} – ${fmtP(c.high)}` : "";
+      el.title = c ? `This candle so far: opened ${fmtP(c.open)}, high ${fmtP(c.high)}, low ${fmtP(c.low)}` : "";
+    }
+  });
+}
+function fmtLeft(ms){
+  if (ms <= 0) return "closing…";
+  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d}d ${p2(h)}:${p2(m)}:${p2(s % 60)}` : `${h}:${p2(m)}:${p2(s % 60)}`;
+}
+function paintClock(){
+  const t = now();
+  document.querySelectorAll("[data-cd]").forEach(el => {
+    const it = byId(el.dataset.cd), c = it && it.candle;
+    const txt = c && isNum(c.close_ts) ? fmtLeft(c.close_ts - t) : DASH;
+    if (el.textContent !== txt) el.textContent = txt;
+  });
+  document.querySelectorAll("[data-cdbar]").forEach(el => {
+    const it = byId(el.dataset.cdbar), c = it && it.candle;
+    const f = c && c.close_ts > c.open_ts ? Math.min(1, Math.max(0, (t - c.open_ts) / (c.close_ts - c.open_ts))) : 0;
+    el.style.width = (f * 100).toFixed(2) + "%";
+  });
+  const ws = S.data && S.data.ws, conn = $("#conn");
+  let s = "live", txt = "Live";
+  if (!S.sse){ s = "wait"; txt = S.data ? "Reconnecting…" : "Connecting…"; }
+  else if (ws && ws.connected === false && active().length){ s = "wait"; txt = "Market feed reconnecting…"; }
+  else if (!active().length){ s = "idle"; txt = "Connected"; }
+  if (conn.dataset.s !== s) conn.dataset.s = s;
+  if ($("#conn-text").textContent !== txt) $("#conn-text").textContent = txt;
+  const u = S.lastMsg ? `Updated ${fmtClock(S.lastMsg, true)}` : "";
+  if ($("#upd").textContent !== u) $("#upd").textContent = u;
+  paintExpiry();
+  conn.title = ws && (ws.streams || []).length ? `Live prices from Binance: ${ws.streams.join(", ")}` : "Live prices start when you activate a strategy.";
+}
+function applyFlash(){
+  const t = Date.now();
+  S.flash.forEach((until, key) => {
+    if (t > until){ S.flash.delete(key); return; }
+    document.querySelectorAll(`[data-sig="${CSS.escape(key)}"]:not(.sig-flash)`).forEach(el => el.classList.add("sig-flash"));
+  });
+  S.flashId.forEach((until, id) => {
+    if (t > until){ S.flashId.delete(id); return; }
+    document.querySelectorAll(`.row[data-id="${CSS.escape(id)}"]:not(.sig-flash)`).forEach(el => {
+      el.classList.add("sig-flash"); setTimeout(() => el.classList.remove("sig-flash"), 1700);
+    });
+  });
+}
+
+/* ── chart ──────────────────────────────── */
+function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p; }
+function valueAt(curve, ts){
+  let lo = 0, hi = curve.length - 1;
+  if (ts <= curve[0][0]) return curve[0][1];
+  if (ts >= curve[hi][0]) return curve[hi][1];
+  while (hi - lo > 1){ const mid = (lo + hi) >> 1; if (curve[mid][0] <= ts) lo = mid; else hi = mid; }
+  const a = curve[lo], b = curve[hi], f = (ts - a[0]) / ((b[0] - a[0]) || 1);
+  return a[1] + (b[1] - a[1]) * f;
+}
+function drawCharts(force){
+  document.querySelectorAll(".chart[data-chart]").forEach(el => {
+    const d = CH[el.dataset.chart], W = el.clientWidth;
+    if (!W) return;
+    const sig = d && d.equity_curve ? `${W}|${d.equity_curve.length}|${(d.equity_curve[d.equity_curve.length - 1] || [])[1]}|${(d.trades || []).length}` : "none";
+    if (!force && el._sig === sig && el.firstChild) return;
+    el._sig = sig; drawChart(el, d, W);
+  });
+}
+function drawChart(el, d, W){
+  const curve = (d && d.equity_curve) || [];
+  if (curve.length < 2){ el.innerHTML = `<p class="note" style="padding-left:0">Not enough history to draw a chart yet.</p>`; el._geo = null; return; }
+  const oos = d.out_of_sample, band = !!(oos && isNum(oos.from_ts));
+  const H = el.clientHeight || 232, pr = 60, pt = band ? 24 : 12, pb = 24, x0 = 0, x1 = W - pr, y0 = pt, y1 = H - pb;
+  const ys = curve.map(p => p[1]);
+  let lo = Math.min(...ys, START_EQUITY), hi = Math.max(...ys, START_EQUITY);
+  const pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
+  const t0 = curve[0][0], t1 = curve[curve.length - 1][0], ts = (t1 - t0) || 1;
+  const X = t => x0 + (t - t0) / ts * (x1 - x0), Y = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+  const step = niceStep((hi - lo) / 4), ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  let g = "";
+  if (band && oos.from_ts > t0 && oos.from_ts < t1){
+    const bx = X(oos.from_ts);
+    g += `<rect x="${bx.toFixed(1)}" y="${y0}" width="${(x1 - bx).toFixed(1)}" height="${y1 - y0}" fill="var(--band)"/>`;
+    g += `<line x1="${bx.toFixed(1)}" x2="${bx.toFixed(1)}" y1="${y0}" y2="${y1}" stroke="var(--line-2)" stroke-dasharray="2 3"/>`;
+    if (x1 - bx > 84) g += `<text x="${(bx + 1).toFixed(1)}" y="${y0 - 8}">Untuned period</text>`;
+  }
+  for (const v of ticks){
+    const y = Math.round(Y(v)) + .5;
+    g += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${x1 + 8}" y="${y + 3.5}">${fmtUsd(v, 0)}</text>`;
+  }
+  if (!ticks.includes(START_EQUITY)){
+    const y = Math.round(Y(START_EQUITY)) + .5;
+    g += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--line-2)" stroke-dasharray="1 3"/>`;
+  }
+  const years = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
+  const nx = Math.max(2, Math.min(6, Math.floor((x1 - x0) / 130)));
+  for (let i = 0; i <= nx; i++){
+    const t = t0 + ts * i / nx, x = X(t);
+    g += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === nx ? "end" : "middle"}">${fmtDay(t, years)}</text>`;
+  }
+  g += `<polyline fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="${curve.map(p => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ")}"/>`;
+  const trades = (d.trades || []).filter(t => isNum(t.exit_ts) && t.exit_ts >= t0 && t.exit_ts <= t1);
+  const r = trades.length > 80 ? 2.5 : 3.5;
+  const marks = trades.map(t => ({x: X(t.exit_ts), y: Y(valueAt(curve, t.exit_ts)), t}));
+  for (const m of marks) g += `<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${r}" fill="var(${m.t.pnl >= 0 ? "--up" : "--down"})" stroke="var(--bg)" stroke-width="1.5"/>`;
+  g += `<g class="hov" visibility="hidden"><line y1="${y0}" y2="${y1}" stroke="var(--text-3)"/><circle r="4" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/></g>`;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Account value over the backtest period">${g}</svg><div class="ctip" hidden></div>`;
+  el._geo = {curve, X, Y, x0, x1, t0, ts, marks, W};
+}
+function chartHover(el, ev){
+  const geo = el._geo; if (!geo) return;
+  const hov = el.querySelector(".hov"), tip = el.querySelector(".ctip");
+  if (!ev){ hov.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+  const rect = el.getBoundingClientRect(), mx = Math.min(geo.x1, Math.max(geo.x0, ev.clientX - rect.left));
+  const t = geo.t0 + (mx - geo.x0) / (geo.x1 - geo.x0) * geo.ts;
+  let lo = 0, hi = geo.curve.length - 1;
+  while (hi - lo > 1){ const mid = (lo + hi) >> 1; if (geo.curve[mid][0] <= t) lo = mid; else hi = mid; }
+  let p = (t - geo.curve[lo][0] < geo.curve[hi][0] - t) ? geo.curve[lo] : geo.curve[hi];
+  let near = null, nd = 7;
+  for (const m of geo.marks){ const dx = Math.abs(m.x - mx); if (dx < nd){ nd = dx; near = m; } }
+  let x = geo.X(p[0]), y = geo.Y(p[1]), extra = "";
+  if (near){
+    x = near.x; y = near.y; const tr = near.t;
+    extra = `<div>${tr.side === "short" ? "Short" : "Long"} closed <span class="${cls(tr.pnl)}">${fmtUsdS(tr.pnl)}</span>${isNum(tr.r) ? ` <span class="mut">(${sign(tr.r)}${Math.abs(tr.r).toFixed(2)}R)</span>` : ""}</div>`;
+    p = [tr.exit_ts, valueAt(geo.curve, tr.exit_ts)];
+  }
+  hov.setAttribute("visibility", "visible");
+  const ln = hov.firstChild, c = hov.lastChild;
+  ln.setAttribute("x1", x); ln.setAttribute("x2", x); c.setAttribute("cx", x); c.setAttribute("cy", y);
+  const ch = (p[1] / START_EQUITY - 1) * 100;
+  tip.innerHTML = `<div class="d">${fmtDT(p[0])}</div><div class="e">${fmtUsd(p[1])} <span class="${cls(ch)}" style="font-weight:500;font-size:12px">${fmtPct(ch)}</span></div>${extra}`;
+  tip.hidden = false;
+  const tw = tip.offsetWidth;
+  tip.style.left = (x + 12 + tw > geo.W ? Math.max(0, x - 12 - tw) : x + 12) + "px";
+}
+document.addEventListener("mousemove", e => { const c = e.target.closest && e.target.closest(".chart"); if (c) chartHover(c, e); });
+document.addEventListener("mouseout", e => { const c = e.target.closest && e.target.closest(".chart"); if (c && !c.contains(e.relatedTarget)) chartHover(c, null); });
+let rz = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => drawCharts()); }).observe(document.body);
+
+/* ── navigation ─────────────────────────── */
+function setPane(p){ document.body.dataset.pane = p; }
+function writeHash(){
+  const h = S.view === "trading" ? `#trading${T.sub && T.sub !== "overview" ? "/" + T.sub : ""}` : S.view === "library" ? `#library${S.lib ? "/" + encodeURIComponent(S.lib) + (S.libSym[S.lib] ? "/" + encodeURIComponent(S.libSym[S.lib]) : "") : ""}`
+                                 : `#active${S.sel ? "/" + encodeURIComponent(S.sel) : ""}`;
+  if (location.hash !== h) history.replaceState(null, "", h);
+}
+function readHash(){
+  const parts = location.hash.replace(/^#/, "").split("/").map(decodeURIComponent);
+  if (parts[0] === "library"){ S.view = "library"; if (parts[1]){ S.lib = parts[1]; setPane("detail"); if (parts[2]) S.libSym[parts[1]] = parts[2].toUpperCase(); } }
+  else if (parts[0] === "trading"){ S.view = "trading"; T.sub = parts[1] || "overview"; }
+  else if (parts[0] === "active"){ S.view = "active"; if (parts[1]){ S.sel = parts[1]; setPane("detail"); } }
+}
+addEventListener("hashchange", () => { readHash(); render(); });
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-view],[data-id],[data-lib],[data-act]");
+  if (!t) return;
+  const act = t.dataset.act;
+  if (t.dataset.view){ S.view = t.dataset.view; setPane("list"); }
+  else if (act === "tab"){ S.tab = t.dataset.tab; }
+  else if (act === "back"){ setPane("list"); scrollTo(0, 0); }
+  else if (act === "sym"){ S.libSym[S.lib] = t.dataset.symbol; S.err = null; }
+  else if (act === "retry"){ const l = library().find(x => x.strategy === S.lib); if (l) ensureBacktest(l.strategy, libSymbol(l), true); }
+  else if (act === "activate"){ activate(t.dataset.strategy, t.dataset.symbol); return; }
+  else if (act === "deactivate"){ deactivate(t.dataset.strategy, t.dataset.symbol); return; }
+  else if (act === "open" || t.dataset.id){ S.view = "active"; S.sel = t.dataset.id; setPane("detail"); if (matchMedia("(max-width:760px)").matches) scrollTo(0, 0); }
+  else if (t.dataset.lib){ S.view = "library"; S.lib = t.dataset.lib; S.err = null; setPane("detail"); if (matchMedia("(max-width:760px)").matches) scrollTo(0, 0); }
+  else return;
+  paint(); writeHash();
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("form[data-act=custom]"); if (!f) return;
+  e.preventDefault();
+  const v = f.symbol.value.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "");
+  if (!v || !S.lib) return;
+  f.symbol.value = ""; S.libSym[S.lib] = v; S.err = null; paint(); writeHash();
+});
+
+/* ── actions ────────────────────────────── */
+// every POST goes through here: the server rejects requests without the page's token
+const TOKEN = (document.querySelector('meta[name="stratbook-token"]') || {}).content || "";
+async function post(path, body){
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", "X-Stratbook-Token": TOKEN}, body: JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403 && !j.error) throw new Error("this page is out of date. Reload it and try again");
+  if (!r.ok || j.error || j.ok === false) throw new Error(String(j.error || `server answered ${r.status}`).replace(/\.$/, ""));
+  return j;
+}
+async function activate(strategy, symbol){
+  symbol = String(symbol || "").toUpperCase(); const id = idOf(strategy, symbol);
+  S.busy = id; S.err = null; paint();
+  try {
+    await post("/api/activate", {strategy, symbol});
+    S.view = "active"; S.sel = id; S.tab = "trades"; S.pending = {id, until: Date.now() + 15000}; setPane("detail");
+    await loadState();
+  } catch (e){ S.err = {id, msg: `Could not activate: ${e.message}`}; }
+  S.busy = null; paint(); writeHash();
+}
+async function deactivate(strategy, symbol){
+  const id = idOf(strategy, symbol);
+  S.busy = id; paint();
+  try {
+    await post("/api/deactivate", {strategy, symbol});
+    if (S.data) S.data.active = active().filter(a => a.id !== id);
+    if (S.pending && S.pending.id === id) S.pending = null;
+    if (S.view === "active") setPane("list");
+    await loadState();
+  } catch (e){ /* state refresh below shows the truth */ }
+  S.busy = null; paint(); writeHash();
+}
+
+/* ── alerts ─────────────────────────────── */
+const AL = {desktop: false, sound: false, open: false, msg: "", unread: 0, seen: [], ctx: null};
+const TITLE = document.title, PREF_KEY = "stratbook.alerts", SEEN_KEY = "stratbook.alerted";
+const hasNotif = typeof window.Notification === "function";
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}") || {}; AL.desktop = p.desktop === true; AL.sound = p.sound === true; } catch (e){ /* storage unavailable: defaults */ }
+try { const a = JSON.parse(sessionStorage.getItem(SEEN_KEY) || "[]"); if (Array.isArray(a)) AL.seen = a.map(String); } catch (e){ /* storage unavailable */ }
+function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify({desktop: AL.desktop, sound: AL.sound})); } catch (e){ /* not persisted */ } }
+function notifPerm(){ try { return hasNotif ? Notification.permission : "unsupported"; } catch (e){ return "unsupported"; } }
+// none (API missing) | blocked (permission denied) | on | off
+function desktopState(){
+  const p = notifPerm();
+  return p === "unsupported" ? "none" : p === "denied" ? "blocked" : p === "granted" && AL.desktop ? "on" : "off";
+}
+function paintAlerts(){
+  const el = $("#alerts"), ds = desktopState();
+  const sum = ds === "on" ? "On" : AL.sound ? "Sound only" : ds === "blocked" ? "Blocked" : "Off";
+  let menu = "";
+  if (AL.open){
+    const blockedWhy = window.isSecureContext === false
+      ? "Desktop alerts need this page to be opened on localhost or over HTTPS."
+      : "Notifications are blocked for this site. To allow them, click the icon at the left of the address bar, open Site settings, set Notifications to Allow, then reload this page.";
+    const desk = ds === "none" ? "" : `<div class="alrow">
+        <span class="t" id="al-dl">Desktop alerts${itip("A notification from your browser whenever an active strategy signals, even while this tab is in the background.")}</span>
+        <span class="c">${ds === "blocked" ? `<span class="stt blk">Blocked by browser</span>`
+          : `<span class="stt ${ds === "on" ? "on" : ""}">${ds === "on" ? "On" : "Off"}</span><button class="sw" role="switch" data-al="desktop" aria-checked="${ds === "on"}" aria-labelledby="al-dl"></button>`}</span>
+        ${ds === "blocked" ? `<span class="d">${blockedWhy}</span>` : ""}
+      </div>`;
+    menu = `<div class="almenu" role="group" aria-label="Alert settings">${desk}
+      <div class="alrow">
+        <span class="t" id="al-sl">Sound${itip("A short chime with each signal. Browsers only play sound after you have clicked on the page once.")}</span>
+        <span class="c"><span class="stt ${AL.sound ? "on" : ""}">${AL.sound ? "On" : "Off"}</span><button class="sw" role="switch" data-al="sound" aria-checked="${AL.sound}" aria-labelledby="al-sl"></button></span>
+      </div>
+      <div class="alfoot"><button class="btn" data-al="test">Send test alert</button>${AL.msg ? `<span class="msg" role="status">${esc(AL.msg)}</span>` : ""}</div>
+    </div>`;
+  }
+  const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.al : null;
+  if (setHTML(el, `<button class="albtn" data-al="toggle" aria-haspopup="true" aria-expanded="${AL.open}" title="Get told when a strategy signals">Alerts<span class="s ${ds === "blocked" && !AL.sound ? "blk" : ""}">${sum}</span></button>${menu}`) && focus){
+    const n = el.querySelector(`[data-al="${focus}"]`) || el.querySelector("[data-al=toggle]"); if (n) n.focus();
+  }
+}
+function askPermission(){
+  return new Promise(res => {
+    const done = () => res(notifPerm());
+    try { const r = Notification.requestPermission(done); if (r && r.then) r.then(done, done); } catch (e){ done(); }
+  });
+}
+async function toggleDesktop(){
+  const p = notifPerm();
+  if (p === "granted") AL.desktop = !AL.desktop;
+  else if (p === "default") AL.desktop = (await askPermission()) === "granted";   // only ever asked from this click
+  else return;
+  AL.msg = ""; savePrefs(); paintAlerts();
+}
+function showNote(title, body, tag, id){
+  try {
+    const n = new Notification(title, {body, tag, renotify: true});
+    n.onclick = () => {
+      try { window.focus(); } catch (e){ /* not allowed: ignore */ }
+      if (id && byId(id)){ S.view = "active"; S.sel = id; setPane("detail"); paint(); writeHash(); }
+      n.close();
+    };
+    return true;
+  } catch (e){ return false; }   // e.g. browsers that only allow notifications from a service worker
+}
+function audioCtx(){
+  if (!AL.ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AL.ctx = new C(); }
+  return AL.ctx;
+}
+function playChime(ctx){
+  const t0 = ctx.currentTime + 0.02;
+  [[659.25, 0], [880, 0.17]].forEach(([freq, at]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + at;
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.55);
+  });
+}
+function chime(){
+  try {
+    const ctx = audioCtx(); if (!ctx) return;
+    if (ctx.state === "running"){ playChime(ctx); return; }
+    // not unlocked yet: play only if the browser lets us start right away, never a stale chime later
+    const asked = Date.now();
+    ctx.resume().then(() => { if (Date.now() - asked < 1000) playChime(ctx); }).catch(() => {});
+  } catch (e){ /* no audio: stay silent */ }
+}
+function unlockAudio(){ if (!AL.sound) return; try { const c = audioCtx(); if (c && c.state === "suspended") c.resume().catch(() => {}); } catch (e){ /* ignore */ } }
+function paintTitle(){ const t = AL.unread ? `(${AL.unread}) ${TITLE}` : TITLE; if (document.title !== t) document.title = t; }
+function alertSignal(s){
+  const id = idOf(s.strategy, s.symbol);
+  const line = [s.strategy, s.timeframe, isNum(s.price) ? `price ${fmtP(s.price)}` : "", isNum(s.stop) ? `stop ${fmtP(s.stop)}` : ""].filter(Boolean).join(" · ");
+  alertOnce(sigKey(s), `${actWord(s.action) || "SIGNAL"} · ${s.symbol}`, line + (s.reason ? "\n" + s.reason : ""), id, id);
+}
+function alertOnce(key, title, body, tag, id){
+  if (AL.seen.includes(key)) return;
+  AL.seen.push(key); if (AL.seen.length > 300) AL.seen = AL.seen.slice(-300);
+  try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(AL.seen)); } catch (e){ /* dedupe lasts for this page load only */ }
+  if (document.hidden){ AL.unread++; paintTitle(); }
+  if (desktopState() === "on") showNote(title, body, tag, id);
+  if (AL.sound) chime();
+}
+function testAlert(){
+  const ds = desktopState();
+  let sent = false;
+  if (ds === "on") sent = showNote("Test alert · stratbook", "Desktop alerts are working.\nA real one looks like: LONG · BTCUSDT", "stratbook:test", null);
+  if (AL.sound) chime();
+  AL.msg = ds === "on" ? (sent ? "Sent. Nothing appeared? Check your system's notification settings and Do Not Disturb." : "Your browser refused to show the notification.")
+    : AL.sound ? "Chime played. Desktop alerts are not on."
+    : ds === "blocked" ? "Desktop alerts are blocked and sound is off, so there is nothing to send."
+    : ds === "none" ? "Turn on sound first." : "Turn on desktop alerts or sound first.";
+  paintAlerts();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-al]");
+  if (!t){ if (AL.open && !(e.target.closest && e.target.closest("#alerts"))){ AL.open = false; paintAlerts(); } return; }
+  const a = t.dataset.al;
+  if (a === "toggle"){ AL.open = !AL.open; AL.msg = ""; paintAlerts(); }
+  else if (a === "desktop") toggleDesktop();
+  else if (a === "sound"){ AL.sound = !AL.sound; AL.msg = ""; savePrefs(); if (AL.sound) chime(); paintAlerts(); }
+  else if (a === "test") testAlert();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && AL.open){ AL.open = false; paintAlerts(); const b = $("#alerts [data-al=toggle]"); if (b) b.focus(); }
+});
+document.addEventListener("pointerdown", unlockAudio, true);
+document.addEventListener("keydown", unlockAudio, true);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden){ AL.unread = 0; paintTitle(); paintAlerts(); }
+});
+
+/* ── trading ────────────────────────────── */
+const T = {
+  ex: null, exBusy: false, exAt: 0,
+  form: {kind: "ccxt", name: "", nameAuto: true, exchange: "", q: "", testnet: true, leverage: "1", margin_mode: "isolated", adapter: "", api_key: "", secret: "", password: ""},
+  formBusy: false, formMsg: null, installReq: false, installErr: "",
+  reviewing: {}, connBusy: {}, connMsg: {}, setBusy: null, setErr: {}, apprBusy: {}, decided: new Set(), killBusy: false,
+  dialog: null, notices: [], nid: 0, sub: "overview", formOpen: null, actFilter: "all", actShow: 50, aiShow: 10,
+};
+const FOOT = $(".foot").textContent;
+const trading = () => (S.data && S.data.trading) || {};
+const conns = () => trading().connections || [];
+const connBy = n => conns().find(c => c.name === n);
+const positions = () => trading().positions || [];
+const tsMs = v => isNum(v) ? (v < 1e12 ? v * 1000 : v) : NaN;
+const posKey = p => `${p.connection}|${p.strategy}|${p.symbol}`;
+const isLive = c => !!c && c.testnet === false;
+const netTag = c => !c ? "" : isLive(c) ? `<span class="tag live" title="Real money. Orders on this connection use your actual funds.">LIVE</span>` : `<span class="tag" title="Testnet: practice with fake money.">TESTNET</span>`;
+const netWord = c => isLive(c) ? "real money" : "TESTNET";
+function exName(c){
+  if (!c) return "";
+  if (c.kind === "local") return `${c.adapter || c.exchange || "local"} (local adapter)`;
+  const x = ((T.ex && T.ex.exchanges) || []).find(e => e.id === c.exchange);
+  return x ? x.name : (c.exchange || "");
+}
+const sideOf = v => /short|sell/i.test(String(v || "")) ? "short" : "long";
+const fmtQty = q => isNum(q) ? String(+q.toPrecision(6)) : DASH;
+function ccxtState(){
+  const c = trading().ccxt || (T.ex ? {installed: T.ex.ccxt_installed, installing: T.ex.installing, error: T.ex.error} : {});
+  if (c.installed || c.error) T.installReq = false;
+  return {installed: !!c.installed, installing: !c.installed && (!!c.installing || T.installReq), error: c.error || T.installErr || ""};
+}
+function exList(){
+  const first = ["binanceusdm", "bybit", "okx"], rank = e => { const i = first.indexOf(e.id); return i < 0 ? 99 : i; };
+  return ((T.ex && T.ex.exchanges) || []).slice().sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name)));
+}
+async function loadExchanges(force){
+  if (T.exBusy || (!force && Date.now() - T.exAt < 5000)) return;
+  T.exBusy = true; T.exAt = Date.now();
+  try { const r = await fetch("/api/exchanges", {cache: "no-store"}); if (r.ok) T.ex = await r.json(); } catch (e){ /* shown as "not loaded" in the form */ }
+  T.exBusy = false; render();
+}
+function notice(text, kind){
+  const n = {id: ++T.nid, text, kind: kind || ""};
+  T.notices = [n, ...T.notices].slice(0, 3);
+  setTimeout(() => dismissNotice(n.id), 12000); paintBar();
+}
+function dismissNotice(id){ T.notices = T.notices.filter(n => n.id !== id); paintBar(); }
+function askConfirm(d){ T.dialog = d; paintDialog(); }
+function paintDialog(){
+  const el = $("#modal"), d = T.dialog;
+  if (setHTML(el, d ? `<div class="modal" data-tr="dlg-cancel"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t">
+      <h3 id="dlg-t">${esc(d.title)}</h3>${d.body}
+      <div class="acts"><button class="btn" data-tr="dlg-cancel">${esc(d.cancel || "Cancel")}</button><button class="btn ${d.danger ? "stop" : "primary"}" data-tr="dlg-ok">${esc(d.ok)}</button></div>
+    </div></div>` : "") && d){ const b = el.querySelector("[data-tr=dlg-cancel].btn"); if (b) b.focus(); }
+}
+
+/* approvals, kill switch and notices: visible on every tab */
+function pendingApprovals(){
+  const t = now(), seen = new Set();
+  return (trading().approvals || []).filter(a => a && (a.status || "pending") === "pending" && !T.decided.has(a.id) && !(tsMs(a.expires_at) <= t) && !seen.has(a.id) && seen.add(a.id));
+}
+function approvalHTML(a){
+  const sg = a.signal || {}, o = a.order || {}, c = connBy(a.connection), side = sideOf(sg.action || o.side), busy = !!T.apprBusy[a.id];
+  const price = isNum(o.price) ? o.price : sg.ref_price, stop = isNum(o.stop) ? o.stop : sg.stop, target = isNum(o.target) ? o.target : sg.target;
+  const num = (k, v) => `<span>${k} <b>${v}</b></span>`;
+  return `<div class="appr" role="group" aria-label="Order waiting for your approval">
+    <div class="q">Approve this order?${netTag(c)}<span>${esc(c ? exName(c) : a.connection || "")}${c ? ` · ${esc(c.name)}` : ""}</span>${isLive(c) ? `<span class="down">Real money</span>` : ""}</div>
+    <div class="what"><span class="${side === "short" ? "down" : "up"}">${side === "short" ? "SHORT" : "LONG"}</span> ${esc(sg.symbol || o.symbol || "")} <span class="mut">${esc(sg.strategy || "")}${sg.timeframe ? " · " + esc(sg.timeframe) : ""}</span></div>
+    <div class="nums">${num("Quantity", fmtQty(o.qty))}${num("Price about", fmtP(price))}${num("Stop", fmtP(stop))}${num("Target", fmtP(target))}${
+      isNum(o.risk_usd) ? `<span title="What this trade loses if the stop is hit.">At risk <b>${fmtUsd(o.risk_usd)}</b></span>` : ""}${isNum(o.leverage) ? num("Leverage", `${o.leverage}× ${esc(o.margin_mode || "")}`) : ""}</div>
+    ${sg.reason ? `<div class="why">Why: ${esc(sg.reason)}</div>` : ""}
+    ${o.ai ? `<div class="aiv">${aiVerdictHTML(o.ai)}</div>` : ""}
+    <div class="do"><span class="left" data-exp="${tsMs(a.expires_at) || ""}"></span>
+      <button class="btn primary" data-tr="approve" data-k="${esc(a.id)}" ${busy ? "disabled" : ""}>${busy ? "Sending…" : "Approve order"}</button>
+      <button class="btn" data-tr="skip" data-k="${esc(a.id)}" ${busy ? "disabled" : ""} title="Do not place this order. The strategy keeps running.">Skip</button></div>
+  </div>`;
+}
+function paintBar(){
+  if (!S.data) return;
+  const tr = trading(), kill = !!tr.kill_switch;
+  if (!T.ex && conns().some(c => c.kind !== "local")) loadExchanges();   // for the exchanges' display names
+  setHTML($("#bar"),
+    (kill ? `<div class="banner kill" role="alert"><div class="grow"><b>All trading is stopped.</b> The kill switch is on: no orders are placed and new approval requests are skipped. Your strategies keep showing signals.</div>
+      <button class="btn" data-tr="resume" ${T.killBusy ? "disabled" : ""}>${T.killBusy ? "Resuming…" : "Resume trading"}</button></div>` : "") +
+    T.notices.map(n => `<div class="banner ${n.kind}" role="status"><div class="grow">${n.text}</div><button class="link" data-tr="notice-x" data-k="${n.id}">Dismiss</button></div>`).join("") +
+    pendingApprovals().map(approvalHTML).join(""));
+  setHTML($("#topkill"), conns().length && !kill ? `<button class="albtn" data-tr="kill" title="Emergency stop: closes the positions stratbook opened and stops placing orders.">Stop all trading</button>` : "");
+  const np = positions().length; $("#n-trading").textContent = np ? np : "";
+  const foot = FOOT + (conns().some(isLive) ? " Trading on a LIVE connection uses real money, and you can lose it." : "");
+  if ($(".foot").textContent !== foot) $(".foot").textContent = foot;
+  paintExpiry(); paintPosLive();
+}
+function paintExpiry(){
+  const t = now(); let gone = false;
+  document.querySelectorAll("[data-exp]").forEach(el => {
+    const ms = Number(el.dataset.exp) - t;
+    if (!el.dataset.exp){ return; }
+    if (ms <= 0){ gone = true; return; }
+    const s = Math.ceil(ms / 1000), txt = `Expires in ${Math.floor(s / 60)}:${p2(s % 60)}`;
+    if (el.textContent !== txt) el.textContent = txt;
+  });
+  if (gone) render();
+}
+function paintPosLive(){
+  const ps = positions();
+  document.querySelectorAll("[data-pl]").forEach(el => {
+    const p = ps.find(x => posKey(x) === el.dataset.pl), l = p && p.live;
+    let t = DASH, c = "";
+    if (el.dataset.f === "pnl"){ if (l && isNum(l.unrealized_pnl)){ t = fmtUsdS(l.unrealized_pnl); c = cls(l.unrealized_pnl); } }
+    else if (l && isNum(l.liquidation)) t = fmtP(l.liquidation);
+    if (el.textContent !== t) el.textContent = t;
+    if (el.className !== c) el.className = c;
+  });
+}
+async function decide(id, approve){
+  T.apprBusy[id] = true; paintBar();
+  try { await post("/api/approvals/decide", {id, approve}); if (!approve) notice("Skipped. No order was placed."); }
+  catch (e){ notice(`<b>${approve ? "The order was not placed." : "Could not skip."}</b> ${esc(e.message)}`, "bad"); }
+  T.decided.add(id); delete T.apprBusy[id];
+  await loadState(); paintBar();
+}
+async function setKill(on){
+  T.killBusy = true; paintBar();
+  try {
+    const j = await post("/api/kill", {on});
+    if (S.data && S.data.trading) S.data.trading.kill_switch = j.kill_switch != null ? !!j.kill_switch : on;
+    const n = (j.closed || []).length;
+    if (on) notice(`Trading stopped.${n ? ` ${n} position${n === 1 ? " was" : "s were"} closed.` : " There were no open positions to close."}`);
+    else notice("Trading resumed. Strategies set to Ask me or Auto can place orders again.");
+  } catch (e){ notice(`<b>${on ? "Could not stop trading." : "Could not resume."}</b> ${esc(e.message)}${on ? " Close your positions on the exchange itself if you need to." : ""}`, "bad"); }
+  T.killBusy = false; await loadState(); paint();
+}
+function confirmKill(){
+  const n = positions().length;
+  askConfirm({title: "Stop all trading?", danger: true, ok: "Stop all trading",
+    body: `<p>stratbook will <b>close every position it opened</b>${n ? ` (${n} open now)` : ""}, skip pending approval requests, and place no new orders until you press Resume.</p><p>Positions you opened yourself on the exchange are not touched.</p>`,
+    onOk: () => setKill(true)});
+}
+
+/* per-strategy trading control (Active detail) */
+function positionCells(p){
+  const k = esc(posKey(p)), c = connBy(p.connection);
+  return `<div><div class="k">Open position</div><div class="v">${sideHTML(p.side)} ${fmtQty(p.qty)}</div><div class="s">${esc(c ? exName(c) : p.connection || "")} ${netTag(c)}</div></div>
+    <div><div class="k">Entry price</div><div class="v">${fmtP(p.entry)}</div><div class="s">${isNum(p.opened_at) ? "opened " + fmtDT(tsMs(p.opened_at)) : "&nbsp;"}</div></div>
+    <div><div class="k">Unrealized profit / loss${itip(`Profit or loss if the position were closed now, as reported by the exchange. Refreshed about every 15 seconds.`)}</div><div class="v"><span data-pl="${k}" data-f="pnl"></span></div><div class="s">&nbsp;</div></div>
+    <div><div class="k">Liquidation price${itip(`If the price reaches this level the exchange closes the position and the margin set aside for it is lost.`)}</div><div class="v"><span data-pl="${k}" data-f="liq"></span></div><div class="s">Stop ${fmtP(p.stop)} · Target ${fmtP(p.target)}</div></div>`;
+}
+function tradeCtlHTML(it){
+  const tr = it.trade || {}, mode = tr.mode || "off", cs = conns(), c = connBy(tr.connection), busy = T.setBusy === it.id, err = T.setErr[it.id], id = esc(it.id);
+  const pos = positions().filter(p => p.strategy === it.strategy && p.symbol === it.symbol);
+  const kill = !!trading().kill_switch, af = aiFilter(), failTrade = (af.settings || {}).on_failure === "trade";
+  const reviewing = tr.ai_filter && T.reviewing[it.id] > Date.now();
+  let body;
+  const where = c ? `${exName(c)} (${isLive(c) ? "real money" : "testnet"})` : "the exchange";
+  const modeTip = `Off: signals only. No orders are placed.\nAsk me: each signal shows an approval request; the order is placed only when you press Approve.\nAuto: orders are placed on ${where} right away, without asking.`;
+  const aiTip = `Claude reviews every entry signal before it is traded: breaking news, unusually large moves, big upcoming events and the wider market. It answers Approve, Half size or Veto with a one-sentence reason. Exits are never reviewed.\nA review takes about 5–20 seconds and uses roughly $0.02–0.04 of your Claude usage. ${failTrade ? "If Claude cannot answer, the trade goes ahead without a review." : "If Claude cannot answer, the trade is skipped."}`;
+  const status = !c ? "Choose a connection to turn trading on." : mode === "auto" ? `Auto · places orders on ${esc(where)} without asking` : mode === "ask" ? `Ask me · you approve each order on ${esc(where)} first` : "Off · signals only, no orders";
+  if (!cs.length) body = `<div class="trow"><span class="mut">Signals only.</span><a class="btn" href="#trading/connections">Connect an exchange</a></div>`;
+  else body = `<div class="trow"><label class="lab" for="trsel">Trade on</label>
+        <select class="in" id="trsel" data-trset="${id}" ${busy ? "disabled" : ""}><option value="">Choose a connection</option>${
+          cs.map(x => `<option value="${esc(x.name)}" ${x.name === tr.connection ? "selected" : ""}>${esc(x.name)} · ${esc(exName(x))} · ${isLive(x) ? "LIVE, real money" : "testnet"}</option>`).join("")}</select>
+        <span class="seg" role="group" aria-label="Trading mode">${[["off", "Off"], ["ask", "Ask me"], ["auto", "Auto"]].map(([m, l]) =>
+          `<button data-tr="mode" data-v="${m}" data-k="${id}" aria-pressed="${m === mode}" ${busy || (m !== "off" && !c) ? "disabled" : ""}>${l}</button>`).join("")}</span>
+        ${netTag(c)}${busy ? `<span class="faint">Saving…</span>` : ""}${err ? `<span class="down">${esc(err)}</span>` : ""}</div>
+      <div class="aihint">${status}</div>
+      <div class="trow" style="margin-top:12px"><span class="lab" id="ai-l">AI filter${itip(aiTip)}</span>
+        <button class="sw" role="switch" data-tr="ai" data-k="${id}" aria-checked="${!!tr.ai_filter}" aria-labelledby="ai-l" ${busy || !af.available ? "disabled" : ""}></button>
+        <span class="${tr.ai_filter ? "" : "mut"}">${tr.ai_filter ? "On" : "Off"}</span>${reviewing ? `<span class="faint">Claude is reviewing the latest signal…</span>` : ""}
+        ${!af.available ? `<span class="down">Claude Code was not found on this computer.</span>` : tr.ai_filter && mode === "off" ? `<span class="faint">starts once trading is on</span>` : ""}</div>`;
+  return `<div class="sec"><h3>Trading${cs.length ? itip(modeTip) : ""}</h3><span class="aux">${kill ? `<span class="down">Stopped by the kill switch</span>` : mode === "off" || !c ? "Off" : mode === "auto" ? "Automatic" : "Asks before each order"}</span></div>${body}
+    ${pos.map(p => `<div class="grid meta4 pos4">${positionCells(p)}</div>`).join("")}`;
+}
+/* AI filter */
+const aiFilter = () => trading().ai_filter || {};
+const fmtR = v => isNum(v) ? `${sign(v)}${Math.abs(v).toFixed(1)}R` : DASH;
+const DEC = {approve: "Approve", half: "Half size", veto: "Veto"};
+function fmtConf(c){ return isNum(c) ? (c <= 1 ? `${Math.round(c * 100)}% confident` : `confidence ${c}`) : c ? `confidence ${esc(c)}` : ""; }
+function aiVerdictHTML(ai){
+  if (!ai.decision) return `<b>AI filter:</b> no answer${ai.error ? ` (${esc(ai.error)})` : ""}. This order was not reviewed.`;
+  const extra = [fmtConf(ai.confidence), ai.news_checked === true ? "news checked" : ai.news_checked === false ? "news not checked" : "", ai.model ? esc(ai.model) : ""].filter(Boolean).join(" · ");
+  return `<b>AI filter: <span class="${ai.decision === "veto" ? "veto" : ""}">${DEC[ai.decision] || esc(ai.decision)}</span></b>${ai.decision === "half" ? " (the quantity above is already halved)" : ""}${ai.reason ? ` — ${esc(ai.reason)}` : ""}${extra ? ` <span class="faint">${extra}</span>` : ""}`;
+}
+function outcomeHTML(r){
+  const o = String(r.outcome || r.decision || ""), l = o.toLowerCase();
+  const c = l.includes("veto") ? "veto" : l.includes("skip") || l.includes("without") ? "skip" : "";
+  return `<span class="dec ${c}">${esc(l === "halved" ? "Half size" : human(o))}</span>`;
+}
+function aiNoteHTML(s){
+  if (s.action !== "long" && s.action !== "short") return "";
+  const r = (aiFilter().recent || []).find(x => x.strategy === s.strategy && x.symbol === s.symbol && x.bar_ts === s.bar_ts);
+  return r ? ` · AI: ${outcomeHTML(r)}` : "";
+}
+function aiStatsHTML(st){
+  if (!st || !st.reviews) return `<p class="note" style="padding-top:0">No reviews yet.</p>`;
+  const n = v => isNum(v) ? v : 0, vr = st.vetoed_r, ar = n(st.approved_r) + n(st.half_r);
+  const cell = (k, tip, v, sub) => `<div><div class="k">${k}${itip(tip)}</div><div class="v">${v}</div><div class="s">${sub || "&nbsp;"}</div></div>`;
+  const R = "R is the amount a trade puts at risk: +1R made as much as it risked, −1R hit its stop.";
+  const verdict = !n(st.veto) || !n(st.known) || !isNum(vr) || !vr ? ""
+    : vr < 0 ? `Vetoed signals would have made <b class="down">${fmtR(vr)}</b> in the simulation, so <b class="up">the filter saved ${Math.abs(vr).toFixed(1)}R</b>.`
+    : `The filter vetoed signals that went on to win <b class="up">${fmtR(vr)}</b> in the simulation, so <b class="down">it has cost ${vr.toFixed(1)}R so far</b>.`;
+  return `<div class="grid meta4 aigrid">
+    ${cell("Reviews", `Entry signals Claude has reviewed.${n(st.failed) ? ` ${st.failed} got no answer.` : ""} The outcome is known for ${n(st.known)}; ${n(st.pending)} still open (their simulated trade has not closed yet).`, n(st.reviews), `${n(st.approve)} approved · ${n(st.half)} half · ${n(st.veto)} vetoed`)}
+    ${cell("Vetoed signals", `What the vetoed signals went on to make in the simulation. Negative is good: those were losses avoided. ${!n(st.veto) ? "Nothing has been vetoed yet, so there is no verdict on the filter. " : ""}${R}`, `<span class="${vr < 0 ? "up" : vr > 0 ? "down" : ""}">${n(st.veto) ? fmtR(vr) : DASH}</span>`, vr < 0 ? "losses avoided" : vr > 0 ? "winners missed" : "")}
+    ${cell("Approved signals", `What the approved and half-size signals made in the simulation. ${R}`, n(st.approve) + n(st.half) ? `<span class="${cls(ar)}">${fmtR(ar)}</span>` : DASH, n(st.half) && isNum(st.half_r) ? `half size ${fmtR(st.half_r)}` : "")}
+    ${cell("Cost so far", "Claude usage spent on these reviews.", isNum(st.cost_usd) ? fmtUsd(st.cost_usd) : DASH, "")}
+  </div>${verdict ? `<p class="aisum">${verdict}</p>` : ""}`;
+}
+function aiRecentHTML(list, withMarket){
+  if (!list.length) return "";
+  return `<div class="tw"><table><thead><tr><th>Reviewed</th>${withMarket ? "<th>Market</th>" : ""}<th>Signal</th><th>AI decision</th><th>Reason</th><th class="num">Cost</th></tr></thead><tbody>${
+    list.map(r => `<tr><td>${isNum(r.at) ? fmtDT(tsMs(r.at)) : DASH}</td>${withMarket ? `<td><span style="font-weight:600">${esc(r.symbol || "")}</span> <span class="faint">${esc(r.strategy || "")}</span></td>` : ""}<td><b class="${actCls(r.action)}" style="font-weight:600;font-size:12px">${actWord(r.action) || esc(r.action || "")}</b></td>
+      <td>${outcomeHTML(r)}</td><td class="mut why">${esc(r.reason || r.error || "")}${r.error && r.reason && !String(r.reason).includes(r.error) ? ` <span class="faint">(${esc(r.error)})</span>` : ""}${isNum(r.confidence) ? ` <span class="faint">${fmtConf(r.confidence)}</span>` : ""}</td><td class="num mut">${isNum(r.cost_usd) ? "$" + r.cost_usd.toFixed(3) : DASH}</td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+async function setTrade(id, connection, mode, ai){
+  const it = byId(id); if (!it) return;
+  const prev = it.trade, body = {strategy: it.strategy, symbol: it.symbol, connection, mode};
+  if (ai != null) body.ai_filter = ai;
+  it.trade = {...(prev || {}), connection, mode, ...(ai != null ? {ai_filter: ai} : {})}; T.setBusy = id; delete T.setErr[id]; paint();
+  try { await post("/api/trade-settings", body); }
+  catch (e){ const cur = byId(id); if (cur) cur.trade = prev; T.setErr[id] = `Not saved: ${e.message}`; }
+  T.setBusy = null; await loadState(); paint();
+}
+function chooseTrade(id, connection, mode){
+  const it = byId(id); if (!it) return;
+  if (!connection) return setTrade(id, null, "off");
+  if (mode !== "auto") return setTrade(id, connection, mode);
+  const c = connBy(connection);
+  askConfirm({title: "Place orders automatically?", ok: "Turn on Auto", danger: isLive(c),
+    body: `<p>Orders will be placed on <b>${esc(exName(c))} (${netWord(c)})</b> without asking, every time ${esc(it.strategy)} signals on ${esc(it.symbol)}.</p>
+      ${isLive(c) ? `<p><b>This connection uses real money.</b> You can lose it.</p>` : `<p>This is a testnet connection, so no real money is involved.</p>`}
+      <p>You can switch back to Ask me or Off at any time, or press Stop all trading.</p>`,
+    onOk: () => setTrade(id, connection, "auto"), onCancel: () => paintDetailFresh()});
+}
+function paintDetailFresh(){ const el = $("#detail"); el._h = null; paint(); }   // resets a <select> the user changed but did not confirm
+
+/* trading tab */
+function journalHTML(e, timeOnly){
+  const sym = esc(e.symbol || ""), side = e.side ? `<span class="${sideOf(e.side) === "short" ? "down" : "up"}">${sideOf(e.side) === "short" ? "SHORT" : "LONG"}</span> ` : "";
+  const on = e.connection ? ` on ${esc(e.connection)}` : "", why = [...(Array.isArray(e.reasons) ? e.reasons : []), e.reason, e.error].filter(Boolean).map(esc).join("; ");
+  let t;
+  switch (e.event){
+    case "opened": t = `Opened ${side}${sym}${isNum(e.qty) ? ` · ${fmtQty(e.qty)}` : ""}${isNum(e.entry) ? ` at ${fmtP(e.entry)}` : ""}${on}`; break;
+    case "closed": t = `Closed ${side}${sym}${isNum(e.exit) ? ` at ${fmtP(e.exit)}` : ""}${isNum(e.pnl) ? ` · <span class="${cls(e.pnl)}">${fmtUsdS(e.pnl)}</span>` : ""}${on}`; break;
+    case "rejected": t = `<span class="down">Order rejected</span> for ${side}${sym}${on}`; break;
+    case "failed": t = `<span class="down">Order failed</span> for ${side}${sym}${on}`; break;
+    case "skipped": t = `Skipped ${side}${sym}${on}`; break;
+    case "vetoed": t = `<span class="down">AI vetoed</span> ${side}${sym}${on}`; break;
+    case "approval_requested": t = `Asked for your approval: ${side}${sym}${on}`; break;
+    case "kill_switch": t = e.on === false ? "Kill switch turned off. Trading resumed." : "Kill switch turned on. All trading stopped."; break;
+    case "connection_added": t = `Connection ${esc(e.connection || e.name || "")} added`; break;
+    case "connection_removed": t = `Connection ${esc(e.connection || e.name || "")} removed`; break;
+    case "trade_settings": t = `${esc(e.strategy || "")} on ${sym} set to ${e.mode === "auto" ? "Auto" : e.mode === "ask" ? "Ask me" : "Off"}${e.connection && e.mode !== "off" ? on : ""}${e.ai_filter === true ? ", AI filter on" : e.ai_filter === false ? ", AI filter off" : ""}`; break;
+    default: t = esc(human(e.event || "event")) + (sym ? ` · ${sym}` : "");
+  }
+  const ai = e.ai && e.event === "opened" && e.ai.decision ? `AI filter: ${e.ai.decision === "half" ? "half size" : e.ai.decision === "approve" ? "approved" : esc(e.ai.decision)}${e.ai.reason ? ` — ${esc(e.ai.reason)}` : ""}` : "";
+  const sub = [e.strategy && e.event !== "trade_settings" ? esc(e.strategy) : "", why, ai].filter(Boolean).join(" · ");
+  return `<div class="jrow"><span class="t">${isNum(e.at) ? (timeOnly ? fmtClock(tsMs(e.at)) : fmtDT(tsMs(e.at))) : ""}</span><span>${t}</span>${sub ? `<span class="x">${sub}</span>` : ""}</div>`;
+}
+function formHTML(){
+  const f = T.form, cc = ccxtState(), tr = trading(), locals = tr.local_adapters || (T.ex && T.ex.local_adapters) || [];
+  const fld = (label, inner, hint, forId, tipText) => `<div class="lab">${label ? `<label ${forId ? `for="${forId}"` : ""}>${label}</label>` : ""}${itip(tipText)}</div><div class="f">${inner}${hint || ""}</div>`;
+  const hint = (t, warn) => `<div class="hint ${warn ? "warn" : ""}">${t}</div>`;
+  const kind = `<span class="seg">${[["ccxt", "Exchange"], ["local", "Local adapter"]].map(([k, l]) => `<button type="button" data-tr="kind" data-v="${k}" aria-pressed="${f.kind === k}">${l}</button>`).join("")}</span>`;
+  let rows = fld("Connect to", kind, f.kind === "local" ? hint("Copy <code>src/strat/adapters/TEMPLATE.py</code> to <code>~/.stratbook/adapters/</code> to add your own.") : "", "", "Exchange: one of the supported futures exchanges.\nLocal adapter: for a broker stratbook does not support yet, through a small file you write.");
+  let ready = true;
+  if (f.kind === "ccxt"){
+    if (!cc.installed){
+      return `<div class="form">${rows}</div><div class="setup"><p><b>One-time setup.</b> Exchange support is a download of about 60 MB, around a minute.</p>
+        ${cc.installing ? `<span class="mut">Installing exchange support… You can keep using the rest of the dashboard.</span><div class="bar"><b></b></div>`
+          : `${cc.error ? `<p class="down" style="color:var(--down)">The install did not finish: ${esc(cc.error)}</p>` : ""}<button class="btn primary" data-tr="install">${cc.error ? "Try the install again" : "Install exchange support"}</button>`}</div>`;
+    }
+    const xs = exList(), x = xs.find(e => e.id === f.exchange);
+    if (!xs.length){ rows += fld("Exchange", `<span class="mut">${T.exBusy ? "Loading the list of exchanges…" : "The list of exchanges did not load."}</span>${T.exBusy ? "" : ` <button type="button" class="link" data-tr="ex-reload">Try again</button>`}`); ready = false; }
+    else if (!x){
+      const q = f.q.trim().toLowerCase(), hits = xs.filter(e => !q || String(e.name).toLowerCase().includes(q) || String(e.id).toLowerCase().includes(q));
+      rows += fld("Exchange", `<input class="in" id="ff-q" data-ff="q" placeholder="Search ${xs.length} exchanges" autocomplete="off" spellcheck="false">
+        <div class="exlist" role="listbox" aria-label="Exchanges">${hits.map(e => `<button type="button" role="option" data-tr="ex" data-k="${esc(e.id)}"><span>${esc(e.name)}</span>${e.testnet ? `<span class="tag">${esc((e.practice_name || "testnet").toLowerCase())} available</span>` : ""}</button>`).join("") || `<div class="none">No exchange matches “${esc(f.q)}”.</div>`}</div>`,
+        "", "ff-q", "Futures accounts only. Not sure which? Bybit and Binance both have a free testnet.");
+      ready = false;
+    } else {
+      rows += fld("Exchange", `<div class="inline"><b style="font-weight:600">${esc(x.name)}</b>${x.testnet ? `<span class="tag">${esc((x.practice_name || "testnet").toLowerCase())} available</span>` : `<span class="tag live">no testnet</span>`}<button type="button" class="link" data-tr="ex-clear">Change</button></div>`);
+      rows += fld("Testnet", `<div class="inline"><button type="button" class="sw" role="switch" data-tr="testnet" aria-checked="${f.testnet}" aria-label="Use the testnet" ${x.testnet ? "" : "disabled"}></button><span>${f.testnet ? "On: practice with fake money" : "Off: real money"}</span></div>`,
+        !x.testnet ? hint(`${esc(x.name)} has no testnet: this connection trades real money.`, true)
+          : f.testnet ? (x.practice_keys_url ? hint(`<a class="link" href="${esc(x.practice_keys_url)}" target="_blank" rel="noopener">Create ${esc(x.practice_name || "testnet")} keys here</a>`) : "")
+          : hint("Real money: orders use your actual funds.", true), "",
+        `${x.practice_name || "The testnet"} is a practice copy of ${x.name} with fake money. It needs its own API keys; they are different from your normal keys. Switch it off only once you have watched the strategy trade there.`);
+    }
+  } else {
+    rows += fld("Adapter", locals.length ? `<span class="seg">${locals.map(a => `<button type="button" data-tr="adapter" data-v="${esc(a)}" aria-pressed="${f.adapter === a}">${esc(a)}</button>`).join("")}</span>` : `<span class="mut">No local adapters found yet.</span>`);
+    ready = !!f.adapter;
+  }
+  if (ready){
+    const lev = Number(f.leverage), x = exList().find(e => e.id === f.exchange);
+    rows += fld("Name", `<input class="in" id="ff-name" data-ff="name" placeholder="e.g. bybit-testnet" autocomplete="off" spellcheck="false" maxlength="40">`, "", "ff-name", "Your own label for this connection.");
+    rows += fld("Leverage", `<input class="in" id="ff-lev" data-ff="leverage" type="number" min="1" max="125" step="1" style="max-width:88px">`,
+      lev > 3 ? hint(`At ${lev}× a move of about ${(100 / lev).toFixed(lev > 20 ? 1 : 0)}% against you wipes out the whole position. Beginners should stay at 1×.`, true) : "", "ff-lev", "1× means no borrowing. Higher leverage multiplies losses as well as gains.");
+    rows += fld("Margin mode", `<span class="seg">${[["isolated", "Isolated"], ["cross", "Cross"]].map(([k, l]) => `<button type="button" data-tr="margin" data-v="${k}" aria-pressed="${f.margin_mode === k}">${l}</button>`).join("")}</span>`,
+      f.margin_mode === "cross" ? hint("Cross: one bad trade can drain your whole futures balance.", true) : "", "",
+      "Isolated: a position can only lose the money set aside for it. Recommended.\nCross: positions share your whole futures balance, so one bad trade can drain all of it.");
+    rows += fld("API key", `<input class="in" id="ff-key" data-ff="api_key" type="password" autocomplete="off" spellcheck="false">`, "", "ff-key");
+    rows += fld("API secret", `<input class="in" id="ff-sec" data-ff="secret" type="password" autocomplete="new-password" spellcheck="false">`, "", "ff-sec", f.kind === "local" ? "Leave both empty if your adapter does not need keys." : "");
+    if (x && x.needs_password) rows += fld("Passphrase", `<input class="in" id="ff-pw" data-ff="password" type="password" autocomplete="new-password" spellcheck="false">`, "", "ff-pw", `${x.name} asks you to set this when you create the API key.`);
+    rows += fld("", `<button class="btn primary" type="submit" ${T.formBusy ? "disabled" : ""}>${T.formBusy ? "Testing your keys…" : "Connect &amp; test"}</button>${itip("stratbook checks the keys by reading your balance, then saves them. Nothing is bought or sold.")}`);
+  }
+  return `<form data-tr-form="conn" autocomplete="off"><div class="form">${rows}</div></form>${T.formMsg && !T.formMsg.ok ? `<div class="fmsg" role="status"><span class="bad">${esc(T.formMsg.text)}</span></div>` : ""}`;
+}
+const journal = () => (trading().journal || []).slice().sort((x, y) => (tsMs(y.at) || 0) - (tsMs(x.at) || 0));   // newest first, whatever order it arrives in
+const TSUBS = [["overview", "Overview"], ["connections", "Connections"], ["ai", "AI filter"], ["activity", "Activity"], ["limits", "Limits"]];
+const JCAT = {opened: "trades", closed: "trades", approval_requested: "trades", rejected: "problems", failed: "problems", skipped: "problems", vetoed: "ai",
+  trade_settings: "settings", kill_switch: "settings", connection_added: "settings", connection_removed: "settings"};
+const jIn = (e, f) => f === "all" || JCAT[e.event] === f || (f === "ai" && e.ai && (e.ai.decision === "half" || e.event === "skipped"));
+function dayLabel(ms){
+  const d = new Date(ms), t = new Date(), y = new Date(Date.now() - 864e5);
+  return d.toDateString() === t.toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : fmtDay(ms, d.getFullYear() !== t.getFullYear());
+}
+function positionsTableHTML(ps){
+  return `<div class="tw"><table><thead><tr><th>Market</th><th>Side</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Unrealized P/L</th><th class="num">Liquidation${itip(`If the price reaches this level the exchange closes the position and its margin is lost.`)}</th><th class="num">Stop</th><th class="num">Target</th><th>Exchange</th><th>Opened</th></tr></thead><tbody>${
+    ps.map(p => { const c = connBy(p.connection), k = esc(posKey(p)); return `<tr><td><button class="link" data-id="${esc(idOf(p.strategy, p.symbol))}" style="font-weight:600;color:inherit">${esc(p.symbol)}</button> <span class="faint">${esc(p.strategy)}</span></td><td>${sideHTML(p.side)}</td><td class="num">${fmtQty(p.qty)}</td><td class="num">${fmtP(p.entry)}</td>
+      <td class="num"><span data-pl="${k}" data-f="pnl"></span></td><td class="num"><span data-pl="${k}" data-f="liq"></span></td><td class="num">${fmtP(p.stop)}</td><td class="num">${fmtP(p.target)}</td><td>${esc(p.connection || "")} ${netTag(c)}</td><td class="mut">${isNum(p.opened_at) ? fmtDT(tsMs(p.opened_at)) : DASH}</td></tr>`; }).join("")
+  }</tbody></table></div>`;
+}
+function overviewHTML(){
+  const tr = trading(), cs = conns(), ps = positions(), kill = !!tr.kill_switch, ap = pendingApprovals(), log = journal();
+  const live = cs.filter(isLive).length, on = active().filter(a => a.trade && a.trade.connection && a.trade.mode && a.trade.mode !== "off"), auto = on.filter(a => a.trade.mode === "auto").length;
+  const today = new Date().toDateString(), closed = log.filter(e => e.event === "closed" && isNum(e.pnl) && isNum(e.at) && new Date(tsMs(e.at)).toDateString() === today), pnl = closed.reduce((s, e) => s + e.pnl, 0);
+  const cell = (k, v, s) => `<div><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || "&nbsp;"}</div></div>`;
+  const status = kill ? cell("Trading", `<span class="down">Stopped</span>`, "by the kill switch")
+    : !cs.length ? cell("Trading", `<span class="mut">Not set up</span>`, "no exchange connected")
+    : on.length ? cell("Trading", "Running", `${auto} automatic · ${on.length - auto} ask first`)
+    : cell("Trading", `<span class="mut">Idle</span>`, "no strategy is set to trade");
+  return `<div class="grid ov5">
+      ${status}
+      ${cell("Connections", cs.length, cs.length ? `${cs.length - live} testnet · ${live ? `<span style="color:var(--warn)">${live} LIVE</span>` : "0 live"}` : `<a class="link" href="#trading/connections">Connect an exchange</a>`)}
+      ${cell("Open positions", ps.length, ps.length ? esc([...new Set(ps.map(p => p.symbol))].join(", ")) : "none")}
+      ${cell("Today's profit / loss" + itip("Profit and loss of the trades stratbook closed today, added up. Open positions are not included."), closed.length ? `<span class="${cls(pnl)}">${fmtUsdS(pnl)}</span>` : `<span class="mut">${fmtUsd(0)}</span>`, `${closed.length} closed`)}
+      ${cell("Pending approvals" + itip("Orders that a strategy set to Ask me wants to place. Each one expires if you do not answer in time."), ap.length, "")}
+    </div>
+    ${!cs.length ? `<p class="note">Nothing is traded until you <a class="link" href="#trading/connections">connect an exchange</a>.</p>` : ""}
+    ${ap.length ? `<div class="sec"><h3>Pending approvals</h3></div><div class="jlist">${ap.map(a => {
+      const sg = a.signal || {}, o = a.order || {}, c = connBy(a.connection), side = sideOf(sg.action || o.side);
+      return `<div class="jrow"><span class="t" data-exp="${tsMs(a.expires_at) || ""}"></span><span><span class="${side === "short" ? "down" : "up"}">${side === "short" ? "SHORT" : "LONG"}</span> ${esc(sg.symbol || o.symbol || "")} · ${fmtQty(o.qty)} at about ${fmtP(isNum(o.price) ? o.price : sg.ref_price)} on ${esc(a.connection || "")} ${netTag(c)} <button class="link" data-tr="goto-appr" data-k="${esc(a.id)}" style="margin-left:8px">Review</button></span>
+        <span class="x">${esc(sg.strategy || "")}${o.ai && o.ai.decision ? ` · AI filter: ${(DEC[o.ai.decision] || esc(o.ai.decision)).toLowerCase()}` : ""}</span></div>`; }).join("")}</div>` : ""}
+    <div class="sec"><h3>Open positions${itip("Positions stratbook opened for you. Profit, loss and the liquidation price come from the exchange and refresh about every 15 seconds.")}</h3></div>
+    ${ps.length ? positionsTableHTML(ps) : `<p class="note" style="padding-top:0">No open positions.</p>`}
+    <div class="sec"><h3>Recent activity</h3><span class="aux">${log.length ? `<a class="link" href="#trading/activity">View all activity →</a>` : ""}</span></div>
+    ${log.length ? `<div class="jlist">${log.slice(0, 5).map(e => journalHTML(e)).join("")}</div>` : `<p class="note" style="padding-top:0">Nothing yet.</p>`}
+    ${cs.length || kill ? `<div class="sec"><h3>Emergency stop${itip("Stops everything at once: closes the positions stratbook opened, skips pending approval requests, and places no new orders until you resume.")}</h3></div><div class="trow">
+      ${kill ? `<button class="btn primary" data-tr="resume" ${T.killBusy ? "disabled" : ""}>Resume trading</button>` : `<button class="btn stop" data-tr="kill" ${T.killBusy ? "disabled" : ""}>Stop all trading</button>`}</div>` : ""}`;
+}
+function aiTabHTML(){
+  const af = aiFilter(), st = af.stats, cfg = af.settings || {}, anyOn = active().some(a => a.trade && a.trade.ai_filter), rec = af.recent || [];
+  const setup = [cfg.model ? `Model ${esc(cfg.model)}${cfg.fallback_model ? `, then ${esc(cfg.fallback_model)}` : ""}` : "", isNum(cfg.timeout_seconds) ? `gives up after ${cfg.timeout_seconds} s` : "",
+    cfg.on_failure ? (cfg.on_failure === "trade" ? "no answer: trade anyway" : "no answer: skip the trade") : "", cfg.web_search != null ? (cfg.web_search ? "news search on" : "news search off") : "", isNum(cfg.max_budget_usd) ? `at most ${fmtUsd(cfg.max_budget_usd)} per review` : ""].filter(Boolean).join(" · ");
+  const intro = "When it is on for a strategy, Claude checks each entry signal for breaking news, unusually large moves and big upcoming events before it is traded, and can approve it, halve it or veto it. The results here score those decisions against the strategy's own rule-based simulation. Turn the filter on per strategy in the Active tab, under Trading.";
+  return `<div class="sec"><h3>AI filter results${itip(intro)}</h3><span class="aux">${af.available === false ? `<span class="down">Claude Code not found on this computer</span>` : anyOn ? "all strategies together" : "off for every strategy"}</span></div>
+    ${!st || !st.reviews ? `<p class="note" style="padding-top:0">${af.available === false ? "The AI filter needs Claude Code installed and signed in." : "No reviews yet."}</p>`
+      : aiStatsHTML(st) + `<div class="sec"><h3>Recent reviews</h3><span class="aux">${rec.length ? "newest first" : ""}</span></div>` + (rec.length ? aiRecentHTML(rec.slice(0, T.aiShow), true) : `<p class="note" style="padding-top:0">None yet.</p>`)
+        + (rec.length > T.aiShow ? `<div class="morerow"><button class="btn" data-tr="ai-more">Show more</button><span class="faint">${T.aiShow} of ${rec.length}</span></div>` : "")}
+    ${setup ? `<div class="sec"><h3>How it is set up</h3></div><p class="note" style="padding-top:0">${setup}.</p>` : ""}`;
+}
+function activityHTML(){
+  const all = journal(), f = T.actFilter, list = all.filter(e => jIn(e, f)), shown = list.slice(0, T.actShow);
+  const chips = [["all", "All"], ["trades", "Trades"], ["problems", "Problems"], ["ai", "AI"], ["settings", "Settings"]];
+  let day = "", rows = "";
+  for (const e of shown){
+    const d = isNum(e.at) ? dayLabel(tsMs(e.at)) : "";
+    if (d !== day){ rows += `<div class="dayh">${esc(d || "Undated")}</div>`; day = d; }
+    rows += journalHTML(e, true);
+  }
+  return `<div class="chips"><span class="seg" role="group" aria-label="Filter activity">${chips.map(([k, l]) => { const n = all.filter(e => jIn(e, k)).length; return `<button data-tr="act-filter" data-v="${k}" aria-pressed="${k === f}">${l}<span class="n">${n}</span></button>`; }).join("")}</span></div>
+    ${shown.length ? `<div class="jlist">${rows}</div>` : `<p class="note">${all.length ? "Nothing of this kind yet." : "Nothing yet."}</p>`}
+    ${list.length > shown.length ? `<div class="morerow"><button class="btn" data-tr="act-more">Show more</button><span class="faint">${shown.length} of ${list.length}</span></div>` : ""}`;
+}
+function limitsHTML(){
+  const tr = trading(), L = tr.limits || {}, X = tr.execution || {}, na = `<span class="mut">set in ~/.stratbook/config.yaml</span>`;
+  const usd = v => isNum(v) ? fmtUsd(v, v % 1 ? 2 : 0) : na, num = v => isNum(v) ? String(v) : na;
+  const syms = Array.isArray(L.allowed_symbols) ? (L.allowed_symbols.length ? esc(L.allowed_symbols.join(", ")) : "Any market") : na;
+  const rows = [
+    ["Max risk per trade", usd(L.max_risk_per_trade_usd), "The most a single trade may lose if its stop is hit. A strategy's own risk setting can be lower, never higher."],
+    ["Max position size", usd(L.max_notional_usd), "The largest position value allowed, leverage included."],
+    ["Max open positions", num(L.max_open_positions), "While this many positions are open, new entries are rejected."],
+    ["Max daily loss", usd(L.max_daily_loss_usd), "Once today's losses reach this amount, no new orders are placed for the rest of the day."],
+    ["Max orders per hour", num(L.max_orders_per_hour), "A brake in case a strategy starts firing far more often than it should."],
+    ["Allowed symbols", syms, "Only these markets may be traded. An empty list means any market."],
+    ["Max slippage", isNum(X.max_slippage_pct) ? `${X.max_slippage_pct}%` : na, "An entry only fills within this distance of the current price; whatever does not fill is cancelled."],
+    ["Stale-signal limit", isNum(X.max_signal_drift) ? `${Math.round(X.max_signal_drift * 100)}% of the stop distance` : na, "An entry is skipped if, by the time it is placed, price has already moved this far from the signal price."],
+  ];
+  return `<div class="sec"><h3>Hard limits${itip("Checked before every order, for every strategy. They cannot be changed from this page.")}</h3></div>
+    <div class="tw"><table><thead><tr><th>Limit</th><th style="width:70%">Value</th></tr></thead><tbody>${rows.map(([k, v, d]) => `<tr><td style="font-weight:600">${k}${itip(d)}</td><td>${v}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Change them by asking Claude, or edit <code>~/.stratbook/config.yaml</code>.</p>`;
+}
+function paintTrading(){
+  const tr = trading(), cs = conns(), cc = ccxtState(), sub = TSUBS.some(t => t[0] === T.sub) ? T.sub : "overview";
+  if (cc.installed && !(T.ex && (T.ex.exchanges || []).length) && !T.exAfter){ T.exAfter = true; loadExchanges(true); }   // list is empty until the install is done
+  else if (!T.ex) loadExchanges();
+  const count = {connections: cs.length || "", overview: pendingApprovals().length ? `<i class="dot" title="An order is waiting for your approval"></i>` : ""};
+  setHTML($("#tr-head"), `<h2>Trading</h2><nav class="tabs subtabs" aria-label="Trading sections">${TSUBS.map(([k, l]) =>
+    `<a href="#trading${k === "overview" ? "" : "/" + k}" aria-current="${k === sub ? "page" : "false"}">${l}${k === "overview" ? count.overview : count[k] ? `<span class="n">${count[k]}</span>` : ""}</a>`).join("")}</nav>`);
+  const isConn = sub === "connections", open = T.formOpen == null ? !cs.length : T.formOpen;
+  setHTML($("#tr-main"), sub === "overview" ? overviewHTML() : sub === "ai" ? aiTabHTML() : sub === "activity" ? activityHTML() : sub === "limits" ? limitsHTML() : "");
+  $("#tr-conn").hidden = !isConn; $("#tr-formhead").hidden = $("#tr-connwrap").hidden = !(isConn && open);
+  if (!isConn) return;
+  setHTML($("#tr-conn"), `<div class="sec"><h3>Connections</h3><span class="aux">${cs.length && tr.keys_stored_in ? `keys kept in ${esc(tr.keys_stored_in)}` : ""}${open ? "" : ` <button class="btn primary" data-tr="form-open" style="margin-left:12px">+ Connect exchange</button>`}</span></div>
+    ${T.formMsg && T.formMsg.ok ? `<p class="fmsg" role="status"><span class="ok">${esc(T.formMsg.text)}</span> <span class="mut">Next: set a strategy's Trading mode in the Active tab.</span></p>` : ""}` +
+    (cs.length ? `<div class="tw"><table><thead><tr><th>Name</th><th>Exchange</th><th></th><th class="num">Leverage</th><th>Margin</th><th>Added</th><th></th></tr></thead><tbody>${
+      cs.map(c => { const busy = T.connBusy[c.name], m = T.connMsg[c.name]; return `<tr><td style="font-weight:600">${esc(c.name)}</td><td>${esc(exName(c))}</td><td>${netTag(c)}${isLive(c) ? ` <span class="faint">real money</span>` : ""}</td><td class="num">${isNum(c.leverage) ? c.leverage + "×" : DASH}</td><td>${esc(human(c.margin_mode || ""))}</td><td class="mut">${isNum(c.added_at) ? fmtDay(tsMs(c.added_at)) : DASH}</td>
+        <td class="acts wrap">${m ? `<span class="${m.ok ? "up" : "down"}">${esc(m.text)}</span> ` : ""}<button class="btn" data-tr="conn-test" data-name="${esc(c.name)}" ${busy ? "disabled" : ""}>${busy === "test" ? "Testing…" : "Test"}</button><button class="btn danger" data-tr="conn-remove" data-name="${esc(c.name)}" ${busy ? "disabled" : ""}>${busy === "remove" ? "Removing…" : "Remove"}</button></td></tr>`; }).join("")
+    }</tbody></table></div>` : `<p class="note" style="padding-top:0">No exchange connected yet.</p>`));
+  if (!open) return;
+  setHTML($("#tr-formhead"), `<div class="sec formhead"><h3>${cs.length ? "Connect another exchange" : "Connect an exchange"}</h3>${cs.length ? `<button class="link" data-tr="form-close">Close</button>` : ""}</div>
+    ${cs.length ? "" : ""}`);
+  setHTML($("#tr-safe"), `<div class="safe" role="note"><h4>Before you enter API keys</h4><ul>
+      <li><b>Type keys only on this page</b>, never into the Claude chat.</li>
+      <li>Stored in <b>${esc(tr.keys_stored_in || "a private store")}</b> on this computer.</li>
+      <li>Use a <b>trade-only key, withdrawals disabled</b>, restricted to your IP if possible.</li>
+      <li><b>Start on testnet</b>: fake money, so mistakes cost nothing.</li></ul></div>`);
+  const fe = $("#tr-form"), a = document.activeElement, ff = a && fe.contains(a) ? a.dataset.ff : null;
+  let caret = null; try { caret = ff && a.type !== "number" ? a.selectionStart : null; } catch (e){ /* not a text field */ }
+  const fresh = setHTML(fe, formHTML());
+  fe.querySelectorAll("[data-ff]").forEach(i => { if (fresh || i !== document.activeElement){ const v = String(T.form[i.dataset.ff] ?? ""); if (i.value !== v) i.value = v; } });
+  if (fresh && ff){ const n = fe.querySelector(`[data-ff="${ff}"]`); if (n){ n.focus(); try { if (caret != null) n.setSelectionRange(caret, caret); } catch (e){ /* ignore */ } } }
+}
+function autoName(){ const f = T.form; if (f.nameAuto) f.name = f.kind === "local" ? f.adapter : f.exchange ? `${f.exchange}${f.testnet ? "-testnet" : ""}` : ""; }
+async function submitConnection(){
+  const f = T.form, x = exList().find(e => e.id === f.exchange), name = f.name.trim(), lev = Number(f.leverage);
+  const bad = !name ? "Give the connection a name." : !(lev >= 1) ? "Leverage must be 1 or more."
+    : f.kind === "ccxt" && (!f.api_key.trim() || !f.secret.trim()) ? "Enter both the API key and the API secret."
+    : f.kind === "ccxt" && x && x.needs_password && !f.password ? `${x.name} also needs the passphrase you set for this key.` : "";
+  if (bad){ T.formMsg = {ok: false, text: bad}; paint(); return; }
+  const body = {name, kind: f.kind, testnet: f.kind === "ccxt" ? !!f.testnet : false, leverage: lev, margin_mode: f.margin_mode, api_key: f.api_key.trim(), secret: f.secret.trim()};
+  if (f.kind === "ccxt") body.exchange = f.exchange; else body.adapter = f.adapter;
+  if (x && x.needs_password) body.password = f.password;
+  T.formBusy = true; T.formMsg = null; paint();
+  try {
+    const j = await post("/api/connections/add", body);
+    T.formMsg = {ok: true, text: `Connected to ${j.exchange || name}${j.testnet ? " testnet" : ""}.${isNum(j.balance) ? ` Balance: ${j.balance.toLocaleString("en-US", {maximumFractionDigits: 2})} ${j.currency || ""}.` : ""}`};
+    Object.assign(f, {name: "", nameAuto: true, exchange: "", q: "", testnet: true, leverage: "1", margin_mode: "isolated", adapter: "", api_key: "", secret: "", password: ""});
+    T.formOpen = false;
+  } catch (e){ T.formMsg = {ok: false, text: `Not connected. ${e.message}`}; }
+  T.formBusy = false; await loadState(); paint();
+}
+async function connAction(name, what){
+  T.connBusy[name] = what; delete T.connMsg[name]; paint();
+  try {
+    const j = await post(`/api/connections/${what}`, {name});
+    if (what === "test") T.connMsg[name] = {ok: true, text: `Working.${isNum(j.balance) ? ` Balance ${j.balance.toLocaleString("en-US", {maximumFractionDigits: 2})} ${j.currency || ""}` : ""}`};
+  } catch (e){ T.connMsg[name] = {ok: false, text: e.message}; }
+  delete T.connBusy[name]; await loadState(); paint();
+}
+async function installCcxt(){
+  T.installReq = true; T.installErr = ""; paint();
+  try { await post("/api/ccxt/install", {}); } catch (e){ T.installReq = false; T.installErr = e.message; }
+  paint();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-tr]");
+  if (!t) return;
+  const a = t.dataset.tr, f = T.form;
+  if (a === "dlg-cancel"){ if (e.target !== t) return; const d = T.dialog; T.dialog = null; paintDialog(); if (d && d.onCancel) d.onCancel(); return; }
+  if (a === "dlg-ok"){ const d = T.dialog; T.dialog = null; paintDialog(); if (d && d.onOk) d.onOk(); return; }
+  if (a === "approve" || a === "skip") return void decide(t.dataset.k, a === "approve");
+  if (a === "kill") return confirmKill();
+  if (a === "resume") return void setKill(false);
+  if (a === "notice-x") return dismissNotice(Number(t.dataset.k));
+  if (a === "mode"){ const it = byId(t.dataset.k); if (it) chooseTrade(it.id, (it.trade || {}).connection || null, t.dataset.v); return; }
+  if (a === "ai"){ const it = byId(t.dataset.k), tr = (it && it.trade) || {}; if (it) setTrade(it.id, tr.connection || null, tr.mode || "off", !tr.ai_filter); return; }
+  if (a === "install") return void installCcxt();
+  if (a === "conn-test") return void connAction(t.dataset.name, "test");
+  if (a === "conn-remove"){
+    const c = connBy(t.dataset.name), name = t.dataset.name;
+    return askConfirm({title: `Remove ${name}?`, ok: "Remove connection", danger: true,
+      body: `<p>stratbook forgets the API keys for <b>${esc(name)}</b>${c ? ` (${esc(exName(c))})` : ""}. Strategies trading on it go back to signals only. To be fully safe, also delete the key on the exchange's website.</p>`,
+      onOk: () => connAction(name, "remove")});
+  }
+  if (a === "ex-reload") return void loadExchanges(true);
+  if (a === "kind"){ f.kind = t.dataset.v; T.formMsg = null; autoName(); }
+  else if (a === "adapter"){ f.adapter = t.dataset.v; autoName(); }
+  else if (a === "ex"){ const x = exList().find(v => v.id === t.dataset.k); f.exchange = t.dataset.k; f.q = ""; f.testnet = !!(x && x.testnet); T.formMsg = null; autoName(); }
+  else if (a === "ex-clear"){ f.exchange = ""; autoName(); }
+  else if (a === "testnet"){ f.testnet = !f.testnet; autoName(); }
+  else if (a === "margin"){ f.margin_mode = t.dataset.v; }
+  else if (a === "form-open"){ T.formOpen = true; T.formMsg = null; }
+  else if (a === "form-close"){ T.formOpen = false; T.formMsg = null; }
+  else if (a === "act-filter"){ T.actFilter = t.dataset.v; T.actShow = 50; }
+  else if (a === "act-more"){ T.actShow += 50; }
+  else if (a === "ai-more"){ T.aiShow += 20; }
+  else if (a === "goto-appr"){ $("#bar").scrollIntoView({block: "start"}); const b = document.querySelector(`#bar [data-tr="approve"][data-k="${CSS.escape(t.dataset.k)}"]`); if (b) b.focus(); return; }
+  else return;
+  paint();
+});
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.ff; if (!k) return;
+  T.form[k] = e.target.value;
+  if (k === "name") T.form.nameAuto = false;
+  if (k === "q" || k === "leverage") paint();
+});
+document.addEventListener("change", e => {
+  const id = e.target.dataset && e.target.dataset.trset; if (!id) return;
+  const it = byId(id), mode = ((it && it.trade) || {}).mode || "off";
+  chooseTrade(id, e.target.value || null, mode);
+});
+document.addEventListener("submit", e => {
+  if (!e.target.closest("form[data-tr-form]")) return;
+  e.preventDefault(); if (!T.formBusy) submitConnection();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && T.dialog){ const d = T.dialog; T.dialog = null; paintDialog(); if (d.onCancel) d.onCancel(); }
+});
+function onApproval(a){
+  if (!S.data || !a || a.id == null) return;
+  const tr = S.data.trading = S.data.trading || {};
+  if (!(tr.approvals || []).some(x => x.id === a.id)) tr.approvals = [a, ...(tr.approvals || [])];
+  const sg = a.signal || {}, o = a.order || {}, c = connBy(a.connection), side = sideOf(sg.action || o.side) === "short" ? "SHORT" : "LONG";
+  const sym = sg.symbol || o.symbol || "", id = sg.strategy ? idOf(sg.strategy, sym) : null;
+  if (id) delete T.reviewing[id];
+  const line = [sg.strategy, isNum(o.qty) ? `qty ${fmtQty(o.qty)}` : "", isNum(o.price) ? `about ${fmtP(o.price)}` : "", isNum(o.stop) ? `stop ${fmtP(o.stop)}` : "", isNum(o.risk_usd) ? `at risk ${fmtUsd(o.risk_usd)}` : "", o.ai && o.ai.decision ? `AI: ${(DEC[o.ai.decision] || o.ai.decision).toLowerCase()}` : ""].filter(Boolean).join(" · ");
+  alertOnce(`approval|${a.id}`, `Approve? ${side} · ${sym}`, line + (c ? `\n${exName(c)} (${netWord(c)})` : ""), `approval:${a.id}`, id);
+  S.lastMsg = Date.now(); render();
+}
+function onTrade(ev){
+  if (!S.data || !ev) return;
+  const tr = S.data.trading = S.data.trading || {};
+  tr.journal = [ev, ...(tr.journal || [])].slice(0, 200);
+  const sym = esc(ev.symbol || ""), side = ev.side ? (sideOf(ev.side) === "short" ? "SHORT " : "LONG ") : "", why = [...(Array.isArray(ev.reasons) ? ev.reasons : []), ev.reason, ev.error].filter(Boolean).map(esc).join("; ");
+  if (ev.event === "opened") notice(`<b>Order placed.</b> Opened ${side}${sym}${isNum(ev.qty) ? ` · ${fmtQty(ev.qty)}` : ""}${isNum(ev.entry) ? ` at ${fmtP(ev.entry)}` : ""}${ev.connection ? ` on ${esc(ev.connection)}` : ""}.`);
+  else if (ev.event === "closed") notice(`<b>Position closed.</b> ${side}${sym}${isNum(ev.exit) ? ` at ${fmtP(ev.exit)}` : ""}${isNum(ev.pnl) ? ` · <span class="${cls(ev.pnl)}">${fmtUsdS(ev.pnl)}</span>` : ""}.`);
+  else if (ev.event === "failed") notice(`<b>Order failed</b> for ${side}${sym}. ${why}`, "bad");
+  else if (ev.event === "rejected") notice(`<b>Order rejected</b> for ${side}${sym}. ${why}`, "bad");
+  else if (ev.event === "vetoed") notice(`<b>AI vetoed</b> ${side}${sym}. ${why} No order was placed.`);
+  else if (ev.event === "skipped" && ev.ai) notice(`<b>Skipped</b> ${side}${sym}. ${why}`);
+  if (ev.strategy && ev.symbol) delete T.reviewing[idOf(ev.strategy, ev.symbol)];
+  S.lastMsg = Date.now(); render(); loadState();
+}
+function onPositions(m){
+  if (!S.data || !m || !Array.isArray(m.positions)) return;
+  const tr = S.data.trading = S.data.trading || {}, sig = ps => (ps || []).map(p => `${posKey(p)}|${p.side}|${p.qty}|${p.entry}|${p.stop}|${p.target}`).join(",");
+  const same = sig(tr.positions) === sig(m.positions);
+  tr.positions = m.positions; S.lastMsg = Date.now();
+  if (same) paintPosLive(); else render();
+}
+
+/* ── data in ────────────────────────────── */
+function applyState(d){
+  if (!d || typeof d !== "object") return;
+  // ticks may be newer than a state snapshot: keep the freshest price per id
+  const old = new Map(active().map(a => [a.id, a]));
+  for (const a of d.active || []){
+    const o = old.get(a.id);
+    if (o && isNum(o.price_ts) && (!isNum(a.price_ts) || o.price_ts > a.price_ts)){ a.price = o.price; a.price_ts = o.price_ts; if (o.candle && a.candle && o.candle.open_ts === a.candle.open_ts) a.candle = o.candle; }
+  }
+  S.data = d; S.lastMsg = Date.now();
+  if (isNum(d.server_time)) S.offset = d.server_time * 1000 - Date.now();
+  if (Math.abs(S.offset) < 1500) S.offset = 0;   // second-resolution server clock: ignore rounding noise
+  render();
+}
+async function loadState(){
+  try { const r = await fetch("/api/state", {cache: "no-store"}); if (r.ok) applyState(await r.json()); } catch (e){ /* SSE status shows the outage */ }
+}
+function onTick(t){
+  const it = byId(t.id); if (!it) return;
+  const prev = it.price;
+  it.price = t.price; it.price_ts = t.price_ts; if (t.candle) it.candle = t.candle;
+  S.lastMsg = Date.now();
+  // ticks carry the simulated position too: a fill at the candle open arrives here first
+  let structural = false;
+  if ("open_trade" in t){ structural = tradeSig(it.open_trade) !== tradeSig(t.open_trade); it.open_trade = t.open_trade || null; }
+  for (const k of ["pending", "last_exit"]) if (k in t){ structural = structural || JSON.stringify(it[k] || null) !== JSON.stringify(t[k] || null); it[k] = t[k] || null; }
+  paintLive(t.id, prev);
+  if (structural) render();
+}
+function onSignal(s){
+  if (!S.data || !s) return;
+  const key = sigKey(s);
+  if (!sigLog().some(x => sigKey(x) === key)) S.data.signal_log = [s, ...sigLog()];
+  S.flash.set(key, Date.now() + 1600); S.flashId.set(idOf(s.strategy, s.symbol), Date.now() + 1600); S.lastMsg = Date.now();
+  alertSignal(s);
+  // entries on a filtered, trading strategy are reviewed for a few seconds before anything else happens
+  const it = byId(idOf(s.strategy, s.symbol)), tr = (it && it.trade) || {};
+  if ((s.action === "long" || s.action === "short") && tr.ai_filter && tr.connection && tr.mode && tr.mode !== "off"){
+    T.reviewing[it.id] = Date.now() + 30000; setTimeout(render, 30200);
+  }
+  render();
+}
+function connect(){
+  const es = new EventSource("/api/events");
+  const J = f => e => { try { f(JSON.parse(e.data)); } catch (err){ /* ignore malformed frame */ } };
+  es.onopen = () => { S.sse = true; paintClock(); };
+  es.onerror = () => { S.sse = false; paintClock(); if (es.readyState === 2) setTimeout(connect, 3000); };
+  es.addEventListener("state", J(applyState));
+  es.addEventListener("tick", J(onTick));
+  es.addEventListener("signal", J(onSignal));
+  es.addEventListener("approval", J(onApproval));
+  es.addEventListener("trade", J(onTrade));
+  es.addEventListener("positions", J(onPositions));
+  es.addEventListener("ws", J(w => { if (S.data){ S.data.ws = {...(S.data.ws || {}), ...w}; paintClock(); } }));
+}
+
+
+readHash();
+paintAlerts();
+loadState();
+connect();
+setInterval(paintClock, 1000);
+setInterval(loadState, 60000);
+})();
+</script>
+</body>
+</html>

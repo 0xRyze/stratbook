@@ -1,0 +1,20 @@
+name: fast-ema-1m
+version: 0.1.0
+author: stratbook
+license: Apache-2.0
+description: Fast 1-minute EMA crossover for testing the live dashboard. Long when EMA 5 crosses above EMA 13, short on the opposite cross, ATR stop and 1.5R target. Signals often, so it is useful for testing.
+mode: algo
+markets: [BTCUSDT, ETHUSDT]
+timeframe: 1m
+lookback: 100
+params:
+  fast: 5
+  slow: 13
+  atr_period: 14
+  atr_stop: 1.5
+  reward_risk: 1.5
+risk:
+  risk_per_trade_pct: 0.5
+  max_leverage: 1.0
+  allow_short: true
+tags: [test, scalping, ema]

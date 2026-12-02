@@ -1,0 +1,42 @@
+{
+  "strategy": "fast-ema-1m",
+  "version": "0.1.0",
+  "params": {
+    "fast": 5,
+    "slow": 13,
+    "atr_period": 14,
+    "atr_stop": 1.5,
+    "reward_risk": 1.5
+  },
+  "timeframe": "1m",
+  "bars": 3000,
+  "from_ts": 1796031300000,
+  "to_ts": 1796211240000,
+  "costs": {
+    "fee_bps": 0.0,
+    "slippage_bps": 0.0
+  },
+  "skipped_entries": 0,
+  "all": {
+    "trades": 232,
+    "win_rate": 0.3491,
+    "net_pnl": 135.68,
+    "return_pct": 1.36,
+    "profit_factor": 1.099,
+    "avg_r": -0.001,
+    "final_equity": 10135.68,
+    "max_drawdown_pct": 1.31,
+    "sharpe": 8.042
+  },
+  "out_of_sample": {
+    "from_ts": 1796157300000,
+    "trades": 68,
+    "win_rate": 0.3382,
+    "net_pnl": -14.31,
+    "return_pct": -0.14,
+    "profit_factor": 0.959,
+    "avg_r": -0.031
+  },
+  "symbol": "BTCUSDT",
+  "data_source": "binance"
+}

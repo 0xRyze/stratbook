@@ -1,0 +1,19 @@
+name: donchian-breakout
+version: 0.1.0
+author: stratbook
+license: Apache-2.0
+description: Channel breakout (turtle style). Enter on a close beyond the N-bar high or low, exit on a close beyond the shorter opposite channel. No fixed target, so winners can run.
+mode: algo
+markets: [BTCUSDT, ETHUSDT, SOLUSDT]
+timeframe: 4h
+lookback: 120
+params:
+  entry_period: 55
+  exit_period: 20
+  atr_period: 20
+  atr_stop: 2.0
+risk:
+  risk_per_trade_pct: 1.0
+  max_leverage: 1.0
+  allow_short: true
+tags: [trend, breakout, turtle]
