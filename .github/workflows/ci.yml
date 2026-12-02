@@ -4,11 +4,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.12"]
+        python: ["3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e '.[dev]'
@@ -20,3 +21,14 @@ jobs:
             name=$(basename "$dir")
             strat backtest "$name" > /dev/null && echo "ok  $name"
           done
+
+  # What most non-developer users have: macOS's built-in Python 3.9, no PyYAML, no install.
+  macos-system-python:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: /usr/bin/python3 --version
+      - run: /usr/bin/python3 -m venv /tmp/t && /tmp/t/bin/pip install -q pytest
+      - run: PYTHONPATH=src /tmp/t/bin/python -m pytest -q
+      - run: /usr/bin/python3 bin/strat validate
+      - run: /usr/bin/python3 bin/strat backtest donchian-breakout > /dev/null && echo ok
